@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>家常速成厨房</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 热乎乎的家常厨房，直接、好上手，像贴在冰箱上的菜谱卡
+   IDEA: 一口正在炒菜的锅 + 冰箱贴菜谱卡
+   PICTURE: 俯视的大铁锅，锅里是泡菜、鸡蛋、葱，冒着热气；每一步都有同风格的小图解
+   COLOUR and TYPE: 辣酱红为主场，葱绿作辅色，蛋黄色点睛；标题 ZCOOL KuaiLe，正文系统黑体
+   LAYOUT: 红色首屏放标题、搜索和大锅；下面是筛选和菜谱卡；详情页左边用料右边步骤，手机上上下排 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17110f);--ink:light-dark(#1f1715,#f6ece8);--mute:light-dark(#6b5f5b,#b9aaa4);--red:#b42318;--red2:light-dark(#fdebe8,#3a1915);--green:light-dark(#2f6b2c,#8fd18a);--green2:light-dark(#e8f3e5,#1d2b1b);--yolk:#f5b400;--card:light-dark(#fff,#221a17);--line:light-dark(#eadfdb,#3a2e2a);--wood:light-dark(#e9c79a,#8a6a46)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+a{color:inherit}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--yolk);outline-offset:2px}
+.pri{background:var(--red);border-color:var(--red);color:#fff}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px max(5vw,16px);background:var(--red);color:#fff}
+nav.top .logo{font-family:"ZCOOL KuaiLe",sans-serif;font-size:22px;text-decoration:none;margin-right:auto}
+nav.top a.l{color:#fff;text-decoration:none;padding:10px 12px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+nav.top a.l[aria-current]{background:rgba(255,255,255,.18)}
+.badge{background:var(--yolk);color:#3a2600;border-radius:99px;font-size:13px;padding:0 7px;font-weight:700}
+.hero{background:var(--red);color:#fff;padding-top:8px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,3vw,40px);align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px)}
+.hero p{font-size:17px;opacity:.92;max-width:34em}
+.hero .fig{min-height:300px;position:relative}.hero .fig svg{position:absolute;inset:0;width:100%;height:100%}
+.search{display:flex;gap:8px;margin-top:18px}
+.search input{flex:1;min-height:48px;border-radius:12px;border:0;padding:0 14px;background:#fff;color:#1f1715}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;border-radius:99px;padding:0 14px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--bg)}
+.hero .chip{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
+.hero .chip[aria-pressed=true]{background:#fff;color:var(--red)}
+.filters{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:20px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;display:flex;flex-direction:column;transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.card .pic{background:var(--red2);aspect-ratio:16/10}.card .pic svg{width:100%;height:100%;display:block}
+.card .b{padding:14px 16px 16px;display:grid;gap:6px}
+.card h3{font-size:24px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:14px}
+.meta span{white-space:nowrap}
+.tag{font-size:13px;padding:2px 9px;border-radius:99px;background:var(--green2);color:var(--green);white-space:nowrap}
+.tag.k{background:var(--red2);color:var(--red)}
+.match{font-size:14px;color:var(--green);font-weight:700}
+.empty{padding:40px;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:18px}
+/* recipe */
+.rhead{background:var(--red2)}
+.rhead .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
+.rhead h1{font-size:clamp(36px,5vw,52px);color:var(--red)}
+.rhead .pic{max-width:340px;width:100%;justify-self:end}.rhead .pic svg{width:100%;height:auto;display:block}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.rbody{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.ing{position:sticky;top:12px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px}
+.ing h2,.steps h2{font-size:28px;margin-bottom:10px}
+.serv{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.serv button{width:44px;padding:0;font-size:22px}
+.serv b{font-size:20px;min-width:4.5em;text-align:center}
+.ing h4{margin:14px 0 4px;font-size:14px;color:var(--mute);font-weight:600}
+.ing ul{list-style:none;padding:0;margin:0}
+.ing li{padding:8px 0;border-bottom:1px dashed var(--line);display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:baseline}
+.ing li .q{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.opt{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:4px;white-space:nowrap}
+.swap{grid-column:1/-1;font-size:14px;background:none;border:0;padding:0;min-height:28px;color:var(--green);text-align:left;text-decoration:underline dotted}
+.alts{grid-column:1/-1;font-size:14px;background:var(--green2);border-radius:10px;padding:8px 10px;display:grid;gap:6px}
+.stars{color:var(--yolk);letter-spacing:1px;white-space:nowrap}
+.step{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:18px;padding:18px 0;border-bottom:1.5px solid var(--line)}
+.step svg{width:100%;height:auto;display:block;border-radius:14px;background:var(--red2)}
+.step .n{font-family:"ZCOOL KuaiLe",sans-serif;font-size:30px;color:var(--red);line-height:1}
+.step h3{font-size:22px;display:inline;margin-left:8px}
+.step p{margin:8px 0}
+.cue{font-size:15px;background:var(--green2);color:var(--green);border-radius:10px;padding:6px 10px;display:inline-block}
+.heat{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.heat span{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;white-space:nowrap}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:28px}
+.tips div{border-radius:16px;padding:16px 18px;background:var(--green2)}
+.tips div.w{background:var(--red2)}
+.tips h3{font-size:22px;margin-bottom:6px}
+.tips ul{margin:0;padding-left:1.2em}
+/* subs & list */
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+.subcat{margin:28px 0 8px;font-size:26px}
+.listbox{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px}
+.listbox li{list-style:none;display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.listbox ul{padding:0;margin:0}
+.listbox input[type=checkbox]{width:22px;height:22px;accent-color:var(--green)}
+.listbox li.done span{text-decoration:line-through;color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+/* cook mode */
+#cook{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column}
+#cook.on{display:flex}
+#cook header{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--red);color:#fff}
+#cook header b{margin-right:auto;font-family:"ZCOOL KuaiLe",sans-serif;font-size:22px;font-weight:400}
+#cook header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}
+#cook .bar{height:6px;background:var(--red2)}#cook .bar i{display:block;height:100%;background:var(--yolk);transition:width .3s}
+#cook main{flex:1;overflow:auto;padding:20px max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;max-width:1100px;margin:0 auto;width:100%}
+#cook main svg{width:100%;height:auto;border-radius:18px;background:var(--red2)}
+#cook h2{font-size:clamp(30px,4vw,44px);color:var(--red)}
+#cook .big{font-size:clamp(19px,2.2vw,24px);line-height:1.6}
+.timer{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.timer output{font:700 clamp(34px,5vw,48px)/1 ui-monospace,monospace;font-variant-numeric:tabular-nums;color:var(--green)}
+.timer.ring output{color:var(--red);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.3}}
+#cook footer{display:flex;gap:10px;padding:12px 16px;border-top:1.5px solid var(--line)}
+#cook footer button{flex:1;min-height:56px;font-size:18px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+footer.site{background:var(--green);color:var(--bg);padding:28px max(5vw,16px);font-size:14px}
+@media(max-width:820px){.rbody{grid-template-columns:minmax(0,1fr)}.ing{position:static}.step{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.hero .wrap,.rhead .wrap,#cook main{grid-template-columns:minmax(0,1fr);align-content:start}.rhead .pic{justify-self:center;max-width:260px}.hero .fig{min-height:230px;order:-1}.rhead .pic{order:-1}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:5.5em}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;color:var(--mute);font-size:13px}}
+@media(max-width:600px){nav.top{gap:2px}nav.top .logo{font-size:18px}nav.top a.l{padding:8px 7px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="top">
+  <a class="logo" href="#">家常速成厨房</a>
+  <a class="l" href="#" data-nav="home">菜谱</a>
+  <a class="l" href="#subs" data-nav="subs">替代表</a>
+  <a class="l" href="#list" data-nav="list">采购清单 <span class="badge" id="lc">0</span></a>
+</nav>
+<div id="app"></div>
+<div id="cook" role="dialog" aria-modal="true" aria-label="做菜模式"></div>
+<div class="toast" id="toast"></div>
+<footer class="site"><div class="wrap">家常速成厨房 · 中餐和韩餐的家常快手做法，家里缺什么料都有替代方案。当前是原型，菜谱为示例内容，用量按普通家庭口味，咸淡可以自己调。</div></footer>
+<script>
+{
+/* ---------- 替代表 ---------- */
+const SUBS={
+gochujang:{n:'韩式辣酱',c:'韩式调料',a:[['郫县豆瓣酱+糖','1勺豆瓣酱剁细，加1小勺糖和1勺水调开。豆瓣更咸，菜里的生抽减半',3],['辣椒粉+黄豆酱+糖','按1:1:0.5调成糊，加几滴醋更接近发酵的酸甜',3],['甜辣酱','直接等量替换，偏甜、不够香，再加半勺生抽',2]]},
+gochugaru:{n:'韩式粗辣椒粉',c:'韩式调料',a:[['普通辣椒面+红甜椒粉','按1:1混合，颜色红、辣度接近',4],['普通辣椒面','用量减半，普通辣椒面更细也更辣',2]]},
+doenjang:{n:'韩式大酱',c:'韩式调料',a:[['日本味噌','等量替换，味噌偏甜，再加半小勺生抽',4],['东北大酱/黄豆酱','偏咸，先放2/3的量再尝味',4],['不辣的豆瓣酱','用量减半，汤色会偏红',2]]},
+kimchi:{n:'韩式泡菜',c:'韩式调料',a:[['四川泡菜/酸白菜+辣椒粉+蒜','切碎后拌1小勺辣椒粉、少许蒜末和糖，静置10分钟',3],['酸菜+韩式辣酱','酸菜挤干，拌半勺辣酱',3]]},
+tteok:{n:'韩式年糕条',c:'韩式食材',a:[['宁波水磨年糕','切成手指粗的条，口感最接近',4],['糯米年糕','更软更粘，煮的时间缩短一半，勤搅拌',3],['宽粉/土豆粉','口感不同，但一样能吸满酱汁',2]]},
+eomuk:{n:'韩式鱼饼',c:'韩式食材',a:[['鱼豆腐/鱼丸','切片使用',4],['火腿肠','斜切片，增加咸香',3]]},
+anchovy:{n:'鳀鱼高汤',c:'韩式食材',a:[['虾皮','一小把冷水下锅煮5分钟',4],['淘米水','第二遍淘米水直接用，汤更稠',3],['清水+少许鸡精','最省事',3]]},
+sesame:{n:'香油',c:'通用调料',a:[['炒熟的芝麻碎','出锅撒一小把，同样有芝麻香',3],['不放','少了香气，但不影响成败',2]]},
+doubanjiang:{n:'郫县豆瓣酱',c:'中式调料',a:[['韩式辣酱+生抽','2:1，偏甜，颜色更红',3],['普通辣椒酱+黄豆酱','1:1混合',3]]},
+douchi:{n:'豆豉',c:'中式调料',a:[['风味豆豉油辣椒','等量，瓶里的油可以当炒菜油',4],['省略','少一层咸香，影响不大',2]]},
+huajiao:{n:'花椒粉',c:'中式调料',a:[['花椒粒','干锅小火炒香，用擀面杖或瓶底压碎',5],['藤椒油/花椒油','出锅前淋几滴',4]]},
+chili:{n:'辣椒粉',c:'中式调料',a:[['干辣椒','剪碎后用油炒',3],['韩式辣椒粉','辣度低，可以多放一点',4]]},
+soy:{n:'生抽',c:'通用调料',a:[['老抽+盐','老抽减半再补一点盐，颜色会深',3],['鱼露','用量减半，鲜味更重',3],['盐','只有咸味，没有酱香',2]]},
+tofu:{n:'嫩豆腐',c:'通用食材',a:[['内酯豆腐','更嫩更容易碎，焯水时用小火',4],['北豆腐','更结实，新手更好操作',3]]},
+zucchini:{n:'西葫芦',c:'通用食材',a:[['冬瓜','切小块，同时下锅',3],['茄子','切块，最后3分钟再下',3]]},
+beef:{n:'牛肉末',c:'通用食材',a:[['猪肉末','直接等量替换',5],['香菇末','素食版本，切碎后炒干水分',3]]},
+starch:{n:'淀粉',c:'通用调料',a:[['玉米/土豆/红薯淀粉','任何一种都可以，等量',5],['面粉','用量加倍，芡汁不够亮',2]]},
+suanmiao:{n:'蒜苗',c:'通用食材',a:[['葱花','等量',4],['韭菜段','出锅前放',3]]},
+tomato:{n:'新鲜番茄',c:'通用食材',a:[['罐头番茄块','汁多，炒的时间缩短',4],['番茄酱+水','2勺番茄酱加3勺水，只能救急',2]]},
+ketchup:{n:'番茄酱',c:'通用调料',a:[['多加半个番茄','炒久一点，把番茄炒成沙',4],['不放','颜色淡一些，味道照样好',3]]},
+rice:{n:'隔夜米饭',c:'通用食材',a:[['刚煮的米饭','在盘里摊开，冰箱冷藏15分钟，表面变干再用',4]]},
+pork:{n:'五花肉',c:'通用食材',a:[['午餐肉','切丁，直接煎香',5],['培根','切片，不用另外放油',4],['金枪鱼罐头','沥油后在炒泡菜时加',4]]},
+scallion:{n:'葱',c:'通用食材',a:[['洋葱末','用量减半，炒软',3],['韭菜','切小段，最后放',3]]},
+vinegar:{n:'白醋/米醋',c:'通用调料',a:[['陈醋','香味重，颜色会深',4],['柠檬汁','出锅前加，偏清香',3]]},
+gan:{n:'干辣椒',c:'中式调料',a:[['小米辣','切圈，辣度更冲',4],['辣椒粉','小火下锅，防止炒糊',3]]}
+};
+/* ---------- 菜谱 ---------- */
+const S=(t,d,o={})=>Object.assign({t,d},o);
+const R=[
+{id:'kimchi-fried-rice',n:'泡菜炒饭',k:'韩餐',m:15,lv:'易',sv:2,tags:['快手','下饭','剩饭救星'],pl:[['#e0592a','cube',14],['#f5f1e6','dot',18],['#3f8a3a','dot',6],['#f5b400','egg',1]],
+ing:[['隔夜米饭',400,'g',0,0,'rice'],['酸泡菜',200,'g',0,0,'kimchi'],['五花肉',100,'g',0,1,'pork'],['鸡蛋',2,'个',0,0],['葱',2,'根',0,0,'scallion'],['泡菜汁',3,'勺',1,1],['韩式辣椒粉',1,'勺',1,1,'gochugaru'],['白糖',1,'小勺',1,0],['生抽',1,'勺',1,0,'soy'],['香油',1,'小勺',1,0,'sesame'],['食用油',2,'勺',1,0]],
+st:[S('切配','泡菜切成小块，五花肉切薄片，葱切葱花。泡菜汁留着，等会儿要用。',{v:'board',it:[['#e0592a','cube',8],['#f2a7a0','strip',5],['#3f8a3a','dot',8]]}),
+S('炸葱油','冷锅放油和一半葱花，中小火慢慢加热。',{v:'wok',f:2,s:60,cue:'葱花边缘微微发黄、闻到葱香',it:[['#3f8a3a','dot',12]]}),
+S('煎五花肉','下五花肉，煎到出油、表面微焦。',{v:'wok',f:2,s:120,cue:'肉片卷边、锅里有一层油',it:[['#c9826b','strip',7],['#3f8a3a','dot',6]]}),
+S('炒泡菜','加泡菜、糖和辣椒粉，炒2分钟。糖能压住泡菜的酸味。',{v:'wok',f:2,s:120,cue:'泡菜变软、颜色更深更亮',it:[['#e0592a','cube',12],['#c9826b','strip',5]]}),
+S('生抽炝锅','把泡菜推到一边，生抽淋在空出来的锅底，“滋啦”一声后再和泡菜炒匀。酱油碰到热锅会有焦香。',{v:'wok',f:3,s:15,it:[['#e0592a','cube',10],['#5a3220','blob',2]]}),
+S('下饭炒匀','转小火放米饭，用锅铲把饭压散，再开大火翻炒，淋入泡菜汁。',{v:'wok',f:3,s:180,cue:'每一粒米都上了红色，锅底有轻微噼啪声',it:[['#f5f1e6','dot',20],['#e0592a','cube',10]]}),
+S('煎荷包蛋','另起一锅，煎两个溏心荷包蛋。',{v:'wok',f:2,s:120,it:[['#f5b400','egg',2]]}),
+S('装盘','关火后拌入香油和剩下的葱花，盛盘，盖上荷包蛋。',{v:'plate',it:[['#e0592a','cube',12],['#f5f1e6','dot',14],['#3f8a3a','dot',6],['#f5b400','egg',1]]})],
+tip:['米饭一定要用凉饭或隔夜饭，刚煮的饭会粘成团','泡菜越酸越好吃；新泡菜可以多加半勺泡菜汁和几滴醋','香油关火后再放，高温会把香味炒没'],
+fail:['饭粘锅、结成团：饭太湿或火太小','太酸：多加半小勺糖','颜色发白：泡菜汁或辣椒粉放少了']},
+{id:'doenjang-jjigae',n:'大酱汤',k:'韩餐',m:20,lv:'易',sv:2,tags:['汤','暖胃'],pl:[['#b27a3a','liq',1],['#f7f1e3','cube',6],['#9cc46a','cube',6],['#e6c36a','cube',5],['#3f8a3a','ring',4]],
+ing:[['韩式大酱',2,'勺',0,0,'doenjang'],['豆腐',200,'g',0,0,'tofu'],['西葫芦',0.5,'根',0,0,'zucchini'],['土豆',1,'个',0,0],['洋葱',0.5,'个',0,0],['青辣椒',1,'根',0,1],['小鳀鱼干',10,'条',0,1,'anchovy'],['水',500,'ml',0,0],['韩式辣酱',0.5,'勺',1,1,'gochujang'],['蒜末',1,'勺',1,0],['葱',1,'根',1,0,'scallion']],
+st:[S('熬汤底','鳀鱼干去头、去内脏，冷水下锅，中火煮开后转小火煮8分钟，捞出鱼干。没有鳀鱼也可以直接用淘米水。',{v:'pot',f:2,s:480,liq:'#d9c9a0',it:[['#9a8a6a','strip',6]]}),
+S('切配','土豆、西葫芦、洋葱切1.5厘米的小块，豆腐切块，辣椒和葱切圈。',{v:'board',it:[['#e6c36a','cube',5],['#9cc46a','cube',5],['#f7f1e3','cube',5],['#3f8a3a','ring',4]]}),
+S('化开大酱','把大酱和辣酱放进汤勺，浸在汤里，用筷子慢慢搅开。比直接倒进锅里更不容易结块。',{v:'pot',f:2,liq:'#b27a3a',it:[['#8a5a2a','blob',2]]}),
+S('先煮硬菜','先放土豆和洋葱，煮5分钟。',{v:'pot',f:2,s:300,liq:'#b27a3a',cue:'土豆边缘变透明',it:[['#e6c36a','cube',6],['#f3e9c8','cube',4]]}),
+S('再下软菜','放西葫芦和蒜末煮3分钟，再放豆腐煮2分钟。',{v:'pot',f:2,s:300,liq:'#b27a3a',it:[['#9cc46a','cube',6],['#f7f1e3','cube',6],['#e6c36a','cube',4]]}),
+S('调味出锅','放辣椒圈和葱，尝一下咸淡：咸了加水，淡了补半勺大酱。',{v:'pot',f:1,s:60,liq:'#b27a3a',it:[['#3f8a3a','ring',6],['#f7f1e3','cube',5],['#9cc46a','cube',4]]})],
+tip:['大酱很咸，第一次先放1.5勺，尝过再加','用小砂锅煮，直接端上桌，更像韩国小饭馆','汤里加一勺米饭一起煮，汤会更浓稠'],
+fail:['汤发苦：大酱煮太久了，大酱放进去后煮10分钟以内就行','太咸：加水和豆腐','没味道：汤底太淡，补一点鳀鱼或虾皮']},
+{id:'tteokbokki',n:'辣炒年糕',k:'韩餐',m:20,lv:'易',sv:2,tags:['小吃','甜辣'],pl:[['#d63a22','liq',1],['#f6ead2','strip',10],['#e8c48a','tri',4],['#3f8a3a','strip',4],['#fff6e0','egg2',2]],
+ing:[['年糕条',400,'g',0,0,'tteok'],['鱼饼',2,'片',0,1,'eomuk'],['圆白菜',2,'片',0,1],['葱',2,'根',0,0,'scallion'],['水煮蛋',2,'个',0,1],['水',400,'ml',0,0,'anchovy'],['韩式辣酱',2,'勺',1,0,'gochujang'],['韩式辣椒粉',1,'勺',1,0,'gochugaru'],['白糖',2,'勺',1,0],['生抽',1,'勺',1,0,'soy'],['蒜末',1,'勺',1,0]],
+st:[S('泡软年糕','冷冻年糕用温水泡10分钟，泡到变软、能一根根分开。',{v:'bowl',s:600,it:[['#f6ead2','strip',9]]}),
+S('调酱','辣酱、辣椒粉、糖、生抽、蒜末放进碗里拌匀。',{v:'bowl',it:[['#c42e1c','blob',3]]}),
+S('煮酱汤','锅里放水和调好的酱，大火煮开。',{v:'pot',f:3,s:120,liq:'#d63a22',it:[]}),
+S('下年糕','放年糕和鱼饼，转中火煮，经常搅一搅，防止粘锅底。',{v:'pot',f:2,s:360,liq:'#d63a22',cue:'汤汁收到一半左右，能挂在年糕上',it:[['#f6ead2','strip',9],['#e8c48a','tri',4]]}),
+S('加菜收汁','放圆白菜、葱段和鸡蛋，再煮2分钟。',{v:'pot',f:2,s:120,liq:'#c42e1c',cue:'酱汁浓稠、发亮',it:[['#f6ead2','strip',8],['#9cc46a','blob',3],['#3f8a3a','strip',4],['#fff6e0','egg2',2]]}),
+S('装盘','盛出来趁热吃，喜欢的话盖一片芝士，让它融化在上面。',{v:'plate',it:[['#f6ead2','strip',10],['#e8c48a','tri',4],['#fff6e0','egg2',2],['#3f8a3a','strip',4]]})],
+tip:['糖不要省，甜辣平衡才是路边摊的味道','酱汁收得太干就补几勺水','泡年糕的水可以加一点点盐，年糕本身会更有味'],
+fail:['年糕外面烂、里面硬：没泡透就下锅','粘锅底：火太大，搅得太少','发苦：辣椒粉炒糊了，下次直接放进汤里煮']},
+{id:'tomato-egg',n:'番茄炒蛋',k:'中餐',m:10,lv:'易',sv:2,tags:['快手','新手第一道','下饭'],pl:[['#e0452c','cube',12],['#f5c400','blob',7],['#3f8a3a','dot',5]],
+ing:[['番茄',2,'个',0,0,'tomato'],['鸡蛋',3,'个',0,0],['葱',1,'根',0,1,'scallion'],['白糖',1,'小勺',1,0],['盐',1,'小勺',1,0],['番茄酱',1,'勺',1,1,'ketchup'],['食用油',3,'勺',1,0]],
+st:[S('切番茄','番茄顶部划十字，用开水烫30秒去皮（不去皮也可以），切小块。',{v:'board',it:[['#e0452c','cube',10]]}),
+S('打蛋','鸡蛋加一小撮盐，打散到表面起小泡。',{v:'bowl',it:[['#f5c400','blob',2]]}),
+S('炒蛋','热锅多放一点油，油热后（筷子插进去冒小泡）倒入蛋液，大火炒，蛋液膨起后划成大块，七成熟就盛出。',{v:'wok',f:3,s:30,cue:'底面凝固、表面还湿',it:[['#f5c400','blob',6]]}),
+S('炒番茄','锅里留底油，下番茄中火炒出汁，加糖和盐；可以加一勺番茄酱，颜色更红、汤汁更浓。',{v:'wok',f:2,s:120,cue:'番茄软烂、汤汁变稠',it:[['#e0452c','cube',12]]}),
+S('合炒','倒回鸡蛋翻炒15秒，让鸡蛋吸进汤汁，撒葱花出锅。',{v:'wok',f:3,s:15,it:[['#e0452c','cube',10],['#f5c400','blob',6],['#3f8a3a','dot',5]]}),
+S('装盘','想多一点汤汁拌饭，合炒时加3勺水。',{v:'plate',it:[['#e0452c','cube',12],['#f5c400','blob',7],['#3f8a3a','dot',5]]})],
+tip:['番茄不够熟、炒不出汁：加一勺番茄酱','鸡蛋七成熟就盛出，回锅后正好嫩','糖是提鲜的，不会让菜变甜'],
+fail:['鸡蛋发老发硬：炒太久，或者油温不够','汤汁太稀：番茄多炒一会儿再放鸡蛋','鸡蛋碎成渣：划得太早，等蛋液膨起再动']},
+{id:'mapo-tofu',n:'麻婆豆腐',k:'中餐',m:20,lv:'中',sv:2,tags:['川菜','下饭'],pl:[['#c0391e','liq',1],['#f7f1e3','cube',12],['#6b3a24','dot',10],['#3f8a3a','strip',4]],
+ing:[['嫩豆腐',400,'g',0,0,'tofu'],['牛肉末',100,'g',0,1,'beef'],['蒜苗',1,'根',0,1,'suanmiao'],['郫县豆瓣酱',1.5,'勺',1,0,'doubanjiang'],['豆豉',1,'小勺',1,1,'douchi'],['辣椒粉',1,'小勺',1,0,'chili'],['花椒粉',1,'小勺',1,0,'huajiao'],['蒜末',1,'勺',1,0],['姜末',1,'小勺',1,0],['生抽',1,'勺',1,0,'soy'],['水',200,'ml',1,0],['淀粉',1,'勺',1,0,'starch'],['食用油',2,'勺',1,0]],
+st:[S('豆腐焯水','豆腐切2厘米的方块，放进加了盐的开水里煮2分钟，可以去豆腥味，也不容易碎。',{v:'pot',f:2,s:120,liq:'#e8eef0',it:[['#f7f1e3','cube',8]]}),
+S('炒肉末','油热后下牛肉末，中火炒到干香发酥。',{v:'wok',f:2,s:180,cue:'肉末变成深褐色、颗粒分明',it:[['#6b3a24','dot',16]]}),
+S('炒出红油','转小火，下剁细的豆瓣酱、豆豉、姜蒜末和辣椒粉，慢慢炒。',{v:'wok',f:1,s:60,cue:'油变成红色、冒香味',it:[['#6b3a24','dot',10],['#c0391e','blob',3]]}),
+S('烧豆腐','加水和生抽煮开，滑入豆腐。用锅铲背轻轻推，不要翻炒，中火烧4分钟。',{v:'wok',f:2,s:240,it:[['#f7f1e3','cube',10],['#c0391e','blob',2],['#6b3a24','dot',8]]}),
+S('分次勾芡','淀粉加3勺水调成水淀粉，分三次淋进锅里，每淋一次轻推几下，再淋下一次。',{v:'wok',f:2,s:60,cue:'汤汁浓稠，裹住每块豆腐',it:[['#f7f1e3','cube',10],['#c0391e','blob',3]]}),
+S('出锅','盛出后撒上蒜苗和花椒粉。',{v:'plate',it:[['#f7f1e3','cube',12],['#6b3a24','dot',10],['#3f8a3a','strip',4]]})],
+tip:['豆瓣酱先剁细，炒出来的红油更细腻','分三次勾芡，芡汁更亮，也不容易出水','花椒粉出锅前再撒，麻味最足'],
+fail:['豆腐碎了：焯水火太大，或者翻炒了','出水：芡汁只勾了一次','颜色不红：豆瓣酱没用小火炒出红油']},
+{id:'hot-sour-potato',n:'酸辣土豆丝',k:'中餐',m:15,lv:'易',sv:2,tags:['快手','素菜','下饭'],pl:[['#f1dc9a','strip',22],['#c0391e','strip',5],['#3f8a3a','strip',4]],
+ing:[['土豆',2,'个',0,0],['青椒',0.5,'个',0,1],['干辣椒',5,'个',1,0,'gan'],['花椒',1,'小把',1,1,'huajiao'],['蒜',2,'瓣',1,0],['白醋/米醋',2,'勺',1,0,'vinegar'],['盐',1,'小勺',1,0],['白糖',0.5,'小勺',1,0],['食用油',2,'勺',1,0]],
+st:[S('切丝','土豆去皮，先切薄片，再把薄片叠起来切成细丝；青椒也切丝。',{v:'board',it:[['#f1dc9a','strip',14],['#3f8a3a','strip',4]]}),
+S('泡水去淀粉','土豆丝放进清水里搓洗两遍，再泡5分钟。洗掉淀粉，炒出来才脆。',{v:'bowl',s:300,cue:'水从浑浊变得清亮',it:[['#f1dc9a','strip',12]]}),
+S('爆香','冷油下花椒，小火炸香后捞出，再下干辣椒和蒜片。',{v:'wok',f:1,s:60,it:[['#c0391e','strip',5],['#3a2218','dot',8]]}),
+S('大火快炒','土豆丝沥干水，大火下锅，翻炒1分钟。',{v:'wok',f:3,s:60,cue:'土豆丝变透明，但还是脆的',it:[['#f1dc9a','strip',18],['#c0391e','strip',4]]}),
+S('调味','沿着锅边淋一半醋，加盐和糖，再炒30秒；出锅前淋上剩下的醋。',{v:'wok',f:3,s:30,it:[['#f1dc9a','strip',18],['#3f8a3a','strip',4],['#c0391e','strip',4]]}),
+S('装盘','断生就出锅，别炒软了。',{v:'plate',it:[['#f1dc9a','strip',22],['#c0391e','strip',5],['#3f8a3a','strip',4]]})],
+tip:['醋分两次放，第一次去生味，第二次留酸香','醋沿锅边淋下去，热锅会把醋香激出来','切不好丝就用刨丝器，一样好吃'],
+fail:['土豆丝粘锅、发面：没洗掉淀粉','软塌不脆：火太小，或者炒太久','酸味不足：出锅前的那一半醋别省']}
+];
+const ALLCH=['鸡蛋','米饭','土豆','番茄','豆腐','泡菜','年糕','葱','洋葱','五花肉','牛肉末','西葫芦'];
+
+/* ---------- 工具 ---------- */
+const $=s=>document.querySelector(s);
+const st={get(k,d){try{const v=localStorage.getItem('jc-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('jc-'+k,JSON.stringify(v))}catch(e){}}};
+let fav=st.get('fav',[]),cart=st.get('cart',{}),checked=st.get('chk',[]),serv={},have=[],cuisine='全部',query='';
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)};
+const fmtQ=(q,u)=>{if(q==null)return'适量';let v=q;if(u==='g'||u==='ml')v=Math.round(q/5)*5||Math.round(q);else v=Math.round(q*2)/2;const s=v%1===0.5?(v===0.5?'半':Math.floor(v)+'个半'):String(v);return (u==='g'||u==='ml')?v+u:(v%1===0.5?(v===0.5?'半'+u:Math.floor(v)+u+'半'):v+u)};
+const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+const fmtT=s=>s>=60?Math.floor(s/60)+'分'+(s%60?s%60+'秒':'钟'):s+'秒';
+function rnd(seed){let x=seed*9301+49297;return()=>{x=(x*9301+49297)%233280;return x/233280}}
+/* ---------- SVG 图解 ---------- */
+function pieces(it,cx,cy,rx,ry,seed){const r=rnd(seed);let o='';it.forEach(([c,sh,n])=>{for(let i=0;i<n;i++){const a=r()*6.283,d=Math.sqrt(r())*.82,x=cx+Math.cos(a)*rx*d,y=cy+Math.sin(a)*ry*d,rot=Math.round(r()*180);
+if(sh==='cube')o+=`<rect x="${x-7}" y="${y-7}" width="14" height="14" rx="3" fill="${c}" stroke="rgba(0,0,0,.18)" transform="rotate(${rot} ${x} ${y})"/>`;
+else if(sh==='dot')o+=`<circle cx="${x}" cy="${y}" r="4.5" fill="${c}" stroke="rgba(0,0,0,.12)"/>`;
+else if(sh==='strip')o+=`<rect x="${x-15}" y="${y-3}" width="30" height="6" rx="3" fill="${c}" stroke="rgba(0,0,0,.15)" transform="rotate(${rot} ${x} ${y})"/>`;
+else if(sh==='ring')o+=`<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="${c}" stroke-width="3.5"/>`;
+else if(sh==='tri')o+=`<path d="M${x-10} ${y+7}L${x} ${y-9}L${x+10} ${y+7}Z" fill="${c}" stroke="rgba(0,0,0,.15)" transform="rotate(${rot} ${x} ${y})"/>`;
+else if(sh==='blob')o+=`<ellipse cx="${x}" cy="${y}" rx="${14+r()*8}" ry="${9+r()*5}" fill="${c}" opacity=".92" transform="rotate(${rot} ${x} ${y})"/>`;
+else if(sh==='egg')o+=`<g transform="translate(${n>1?x:cx} ${n>1?y:cy})"><path d="M-26 -4C-30 -22 -6 -26 6 -22C26 -18 30 0 22 12C12 26 -20 22 -26 -4Z" fill="#fffdf5" stroke="rgba(0,0,0,.1)"/><circle r="11" cx="0" cy="0" fill="${c}"/><circle r="4" cx="-3" cy="-3" fill="#fff" opacity=".5"/></g>`;
+else if(sh==='egg2')o+=`<g transform="translate(${x} ${y})"><ellipse rx="14" ry="11" fill="${c}" stroke="rgba(0,0,0,.15)"/><circle r="6" fill="#f5b400"/></g>`;}});return o}
+function flame(n,cx,y){let o='';const xs=n===1?[0]:n===2?[-18,18]:[-30,0,30];xs.forEach((dx,i)=>{const h=n===1?16:n===2?22:30;o+=`<path d="M${cx+dx-8} ${y}Q${cx+dx-10} ${y-h*.6} ${cx+dx} ${y-h}Q${cx+dx+10} ${y-h*.6} ${cx+dx+8} ${y}Z" fill="#ff7a1a"/><path d="M${cx+dx-4} ${y}Q${cx+dx-4} ${y-h*.4} ${cx+dx} ${y-h*.6}Q${cx+dx+4} ${y-h*.4} ${cx+dx+4} ${y}Z" fill="#ffd34d"/>`});return o}
+function scene(p,seed){const W=320,H=210;let b='';
+const steam=`<g fill="none" stroke="rgba(150,140,130,.45)" stroke-width="3" stroke-linecap="round"><path d="M130 40q-8-12 0-24"/><path d="M160 36q-8-12 0-24"/><path d="M190 40q-8-12 0-24"/></g>`;
+if(p.v==='board'){b=`<rect x="40" y="40" width="240" height="140" rx="22" fill="var(--wood)"/><rect x="40" y="168" width="240" height="12" rx="6" fill="rgba(0,0,0,.12)"/><circle cx="262" cy="60" r="7" fill="rgba(0,0,0,.15)"/><g transform="rotate(-18 230 70)"><rect x="170" y="60" width="90" height="22" rx="4" fill="#d9dde0"/><rect x="258" y="64" width="44" height="14" rx="5" fill="#3a2a22"/></g>`+pieces(p.it,150,118,95,45,seed)}
+else if(p.v==='wok'){b=`<rect x="250" y="88" width="64" height="12" rx="6" fill="#3a2a22"/><ellipse cx="150" cy="102" rx="112" ry="70" fill="#2b2b2e"/><ellipse cx="150" cy="98" rx="98" ry="58" fill="#45454a"/><ellipse cx="135" cy="80" rx="40" ry="14" fill="rgba(255,255,255,.08)"/>`+pieces(p.it,150,100,82,46,seed)+(p.f?`<g>${flame(p.f,150,206)}</g>`:'')+(p.f>=2?steam:'')}
+else if(p.v==='pot'){b=`<rect x="58" y="70" width="204" height="110" rx="14" fill="#8d9499"/><rect x="34" y="84" width="32" height="12" rx="6" fill="#3a2a22"/><rect x="254" y="84" width="32" height="12" rx="6" fill="#3a2a22"/><ellipse cx="160" cy="72" rx="104" ry="24" fill="#6e767c"/><ellipse cx="160" cy="74" rx="94" ry="19" fill="${p.liq||'#cfe0e6'}"/>`+pieces(p.it,160,74,82,14,seed)+`<rect x="66" y="96" width="18" height="70" rx="9" fill="rgba(255,255,255,.18)"/>`+(p.f?flame(p.f,160,206):'')+(p.f>=2?steam.replace(/M(\d+) (\d+)/g,(m,x,y)=>`M${x} ${y-14}`):'')}
+else if(p.v==='bowl'){b=`<ellipse cx="160" cy="88" rx="118" ry="30" fill="#e7e1d6"/><ellipse cx="160" cy="90" rx="104" ry="22" fill="#d8eef3"/>`+pieces(p.it,160,90,90,16,seed)+`<path d="M42 88Q50 178 160 182Q270 178 278 88Q270 110 160 112Q50 110 42 88Z" fill="#f4efe6" stroke="#d6cdbf"/><path d="M90 150q70 18 140 0" stroke="#2f6b2c" stroke-width="4" fill="none" opacity=".5"/>`}
+else{b=`<ellipse cx="160" cy="112" rx="128" ry="86" fill="rgba(0,0,0,.08)"/><ellipse cx="160" cy="105" rx="126" ry="84" fill="#fbfaf6" stroke="#e3ddd2"/><ellipse cx="160" cy="105" rx="98" ry="62" fill="#f1ece2"/>`+liq(p.it,160,105,90,56)+pieces(p.it.filter(x=>x[1]!=='liq'),160,105,82,48,seed)}
+return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="步骤图解">${b}</svg>`}
+const liq=(it,cx,cy,rx,ry)=>{const l=it.find(x=>x[1]==='liq');return l?`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${l[0]}" opacity=".9"/>`:''};
+const plate=(r,i)=>scene({v:'plate',it:r.pl},i*7+3);
+function heroSVG(){return `<svg viewBox="0 0 520 340" aria-label="锅里正在炒泡菜炒饭"><defs><radialGradient id="hg" cx=".4" cy=".35"><stop offset="0" stop-color="#5a5a60"/><stop offset="1" stop-color="#232326"/></radialGradient></defs>
+<circle cx="260" cy="180" r="150" fill="rgba(255,255,255,.08)"/><rect x="400" y="160" width="120" height="22" rx="11" fill="#3a2a22"/><ellipse cx="250" cy="190" rx="170" ry="128" fill="#1c1c1f"/><ellipse cx="250" cy="182" rx="156" ry="112" fill="url(#hg)"/><ellipse cx="220" cy="140" rx="70" ry="22" fill="rgba(255,255,255,.07)"/>
+${pieces([['#f5f1e6','dot',46],['#e0592a','cube',22],['#c9826b','strip',8],['#3f8a3a','dot',14]],250,186,130,88,11)}
+<g transform="translate(300 160)"><path d="M-40 -8C-46 -36 -10 -42 10 -36C42 -30 46 0 34 20C18 42 -32 36 -40 -8Z" fill="#fffdf5"/><circle r="17" fill="#f5b400"/><circle r="6" cx="-5" cy="-5" fill="#fff" opacity=".5"/></g>
+<g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="5" stroke-linecap="round"><path d="M190 52q-14-20 0-40"/><path d="M250 46q-14-20 0-40"/><path d="M310 52q-14-20 0-40"/></g></svg>`}
+/* ---------- 视图 ---------- */
+function score(r){if(!have.length)return null;const mains=r.ing.filter(i=>!i[3]&&!i[4]);const hit=mains.filter(i=>have.some(h=>i[0].includes(h)||h.includes(i[0]))).length;return Math.round(hit/mains.length*100)}
+function home(){const list=R.filter(r=>(cuisine==='全部'||r.k===cuisine||(cuisine==='快手'&&r.m<=15)||(cuisine==='收藏'&&fav.includes(r.id)))&&(!query||r.n.includes(query)||r.ing.some(i=>i[0].includes(query))||r.tags.some(t=>t.includes(query)))).map(r=>({r,s:score(r)}));
+if(have.length)list.sort((a,b)=>b.s-a.s);
+return `<section class="hero band"><div class="wrap"><div><h1>家里有啥，就做啥</h1><p>中餐、韩餐的家常快手做法，步步配图解。缺了韩式辣酱、大酱、年糕？每样材料都写好了用什么代替、味道差多少。</p>
+<form class="search" id="sf"><input id="q" type="search" placeholder="搜菜名或食材，比如：豆腐" value="${query}" aria-label="搜索"><button class="pri" style="background:#fff;color:var(--red)">搜索</button></form>
+<p style="margin:18px 0 8px;font-size:15px">我家现在有（点选，按能做的程度排序）：</p><div class="chips">${ALLCH.map(c=>`<button class="chip" data-have="${c}" aria-pressed="${have.includes(c)}">${c}</button>`).join('')}</div></div>
+<div class="fig">${heroSVG()}</div></div></section>
+<section class="band"><div class="wrap"><div class="filters"><h2 style="font-size:30px">${have.length?'按你家的食材排序':'全部菜谱'}</h2><div class="seg" role="group" aria-label="分类">${['全部','中餐','韩餐','快手','收藏'].map(c=>`<button data-cu="${c}" aria-pressed="${cuisine===c}">${c}</button>`).join('')}</div></div>
+${list.length?`<div class="grid">${list.map(({r,s},i)=>`<a class="card" href="#${r.id}"><div class="pic">${plate(r,R.indexOf(r))}</div><div class="b"><h3>${r.n}${fav.includes(r.id)?' <span style="color:var(--yolk)">★</span>':''}</h3><div class="meta"><span class="tag k">${r.k}</span><span>${r.m}分钟</span><span>难度 ${r.lv}</span><span>${r.ing.filter(x=>x[5]).length}样材料有替代</span></div>${s!=null?`<div class="match">主料齐全 ${s}%</div>`:''}<div class="chips" style="gap:6px">${r.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div></div></a>`).join('')}</div>`:`<div class="empty">${cuisine==='收藏'?'还没有收藏，打开菜谱点“收藏”就会出现在这里。':'没找到，换个关键词试试，比如“蛋”或“汤”。'}</div>`}
+<p class="note" style="margin-top:16px">原型示例：目前共 ${R.length} 道菜，以后加菜只需要往数据里加一条。</p></div></section>`}
+function recipe(r){const n=serv[r.id]||r.sv,f=n/r.sv;const li=i=>`<li><span>${i[0]}${i[4]?'<span class="opt">可省</span>':''}</span><span class="q">${fmtQ(i[1]*f,i[2])}</span>${i[5]&&SUBS[i[5]]?`<button class="swap" data-sw="${r.id}-${i[0]}">没有${i[0]}？看替代</button><div class="alts" id="a-${r.id}-${i[0]}" hidden>${SUBS[i[5]].a.map(a=>`<div><b>${a[0]}</b> <span class="stars" title="接近程度">${stars(a[2])}</span><br>${a[1]}</div>`).join('')}</div>`:''}</li>`;
+return `<section class="rhead band"><div class="wrap"><div><a href="#" style="font-size:15px;color:var(--mute)">← 全部菜谱</a><h1 style="margin-top:8px">${r.n}</h1><div class="meta" style="margin-top:12px;font-size:15px"><span class="tag k">${r.k}</span><span>${r.m}分钟</span><span>难度 ${r.lv}</span><span>${r.st.length}步</span></div><div class="chips" style="margin-top:10px;gap:6px">${r.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+<div class="actions"><button class="pri" data-cook="${r.id}">开始做菜模式</button><button data-cart="${r.id}">${cart[r.id]?'已在采购清单 ✓':'加入采购清单'}</button><button data-fav="${r.id}">${fav.includes(r.id)?'★ 已收藏':'☆ 收藏'}</button></div></div><div class="pic">${plate(r,R.indexOf(r))}</div></div></section>
+<section class="band"><div class="wrap rbody"><aside class="ing"><h2>用料</h2><div class="serv"><button data-sv="-1" aria-label="减少份量">−</button><b>${n} 人份</b><button data-sv="1" aria-label="增加份量">+</button></div>
+<h4>主料</h4><ul>${r.ing.filter(i=>!i[3]).map(li).join('')}</ul><h4>调料</h4><ul>${r.ing.filter(i=>i[3]).map(li).join('')}</ul><p class="note">1勺 ≈ 15ml，1小勺 ≈ 5ml。★越多，替代后越接近原味。</p></aside>
+<div class="steps"><h2>做法</h2>${r.st.map((s,i)=>`<div class="step">${scene(s,i*13+R.indexOf(r))}<div><span class="n">${i+1}</span><h3>${s.t}</h3><p>${s.d}</p>${s.cue?`<span class="cue">看到这样就好了：${s.cue}</span>`:''}<div class="heat">${s.f?`<span>${['','小火','中火','大火'][s.f]}</span>`:''}${s.s?`<span>约${fmtT(s.s)}</span>`:''}</div></div></div>`).join('')}
+<div class="tips"><div><h3>小窍门</h3><ul>${r.tip.map(t=>`<li>${t}</li>`).join('')}</ul></div><div class="w"><h3>做失败了？</h3><ul>${r.fail.map(t=>`<li>${t}</li>`).join('')}</ul></div></div></div></div></section>`}
+function subs(){const cats=[...new Set(Object.values(SUBS).map(s=>s.c))];return `<section class="rhead band"><div class="wrap" style="display:block"><h1>材料替代表</h1><p style="max-width:40em">家里缺了某样材料，先来这里查。★ 表示替代以后的味道接近程度，5颗星基本吃不出区别。</p><form class="search" id="ssf" style="max-width:520px"><input id="sq" type="search" placeholder="查材料，比如：辣酱" aria-label="查材料" style="border:1.5px solid var(--line)"></form></div></section>
+<section class="band"><div class="wrap" id="subt">${cats.map(c=>`<h2 class="subcat">${c}</h2><table class="stack"><thead><tr><th style="width:18%">缺的材料</th><th style="width:22%">用这个代替</th><th>怎么用</th><th style="width:14%">接近度</th></tr></thead><tbody>${Object.values(SUBS).filter(s=>s.c===c).map(s=>s.a.map((a,j)=>`<tr data-s="${s.n}${a[0]}"><td>${j?'':'<b>'+s.n+'</b>'}</td><td>${a[0]}</td><td>${a[1]}</td><td><span class="stars">${stars(a[2])}</span></td></tr>`).join('')).join('')}</tbody></table>`).join('')}</div></section>`}
+function merged(){const m={};Object.entries(cart).forEach(([id,n])=>{const r=R.find(x=>x.id===id);if(!r)return;r.ing.forEach(i=>{if(['水','食用油','盐','白糖'].includes(i[0]))return;const k=i[0]+'|'+i[2];m[k]=m[k]||{n:i[0],u:i[2],q:0,from:[],sub:i[3]};m[k].q+=i[1]*n/r.sv;m[k].from.push(r.n)})});return Object.values(m)}
+function list(){const ids=Object.keys(cart),items=merged();return `<section class="rhead band"><div class="wrap" style="display:block"><h1>采购清单</h1><p>把要做的菜加进来，相同的材料自动合并。水、油、盐、糖默认家里有，不列。</p></div></section>
+<section class="band"><div class="wrap rbody"><aside class="ing"><h2>要做的菜</h2>${ids.length?`<ul>${ids.map(id=>{const r=R.find(x=>x.id===id);return r?`<li><a href="#${id}">${r.n}</a><span style="display:flex;gap:6px;align-items:center"><button data-cs="${id}" data-d="-1" aria-label="减少">−</button><b>${cart[id]}人</b><button data-cs="${id}" data-d="1" aria-label="增加">+</button></span></li>`:''}).join('')}</ul>`:'<p class="note">还没有菜，去菜谱页点“加入采购清单”。</p>'}</aside>
+<div class="listbox">${items.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="pri" id="copy">复制清单</button><button id="clr">清空</button></div><h4 style="margin:6px 0">主料</h4><ul>${items.filter(i=>!i.sub).map(it).join('')}</ul><h4 style="margin:16px 0 6px">调料</h4><ul>${items.filter(i=>i.sub).map(it).join('')}</ul>`:'<div class="empty">清单是空的</div>'}</div></div></section>`}
+const it=i=>{const k=i.n+i.u,d=checked.includes(k);return `<li class="${d?'done':''}"><input type="checkbox" data-ck="${k}" ${d?'checked':''} id="c-${k}"><label for="c-${k}" style="flex:1"><span>${i.n}</span> <b style="white-space:nowrap">${fmtQ(i.q,i.u)}</b><br><span class="note">${i.from.join('、')}</span></label></li>`};
+/* ---------- 路由 ---------- */
+function render(){const h=location.hash.slice(1),r=R.find(x=>x.id===h);const v=r?'r':h==='subs'?'subs':h==='list'?'list':'home';
+$('#app').innerHTML=r?recipe(r):v==='subs'?subs():v==='list'?list():home();
+document.querySelectorAll('[data-nav]').forEach(a=>a.toggleAttribute('aria-current',a.dataset.nav===v||(v==='r'&&a.dataset.nav==='home')));
+$('#lc').textContent=Object.keys(cart).length;document.title=r?r.n+' · 家常速成厨房':'家常速成厨房'}
+let lastHash=null;addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+const save=()=>{st.set('fav',fav);st.set('cart',cart);st.set('chk',checked)};
+document.addEventListener('click',e=>{const t=e.target.closest('button,input');if(!t)return;const d=t.dataset,h=location.hash.slice(1);
+if(d.have){have=have.includes(d.have)?have.filter(x=>x!==d.have):[...have,d.have];render()}
+else if(d.cu){cuisine=d.cu;render()}
+else if(d.sv){const r=R.find(x=>x.id===h);serv[h]=Math.max(1,Math.min(12,(serv[h]||r.sv)+ +d.sv));render()}
+else if(d.sw){const a=document.getElementById('a-'+d.sw);a.hidden=!a.hidden}
+else if(d.fav){fav=fav.includes(d.fav)?fav.filter(x=>x!==d.fav):[...fav,d.fav];save();render();toast(fav.includes(d.fav)?'已收藏':'已取消收藏')}
+else if(d.cart){if(cart[d.cart])delete cart[d.cart];else cart[d.cart]=serv[d.cart]||R.find(x=>x.id===d.cart).sv;save();render();toast(cart[d.cart]?'已加入采购清单':'已从清单移除')}
+else if(d.cs){cart[d.cs]=Math.max(0,cart[d.cs]+ +d.d);if(!cart[d.cs])delete cart[d.cs];save();render()}
+else if(d.ck){checked=t.checked?[...checked,d.ck]:checked.filter(x=>x!==d.ck);save();t.closest('li').classList.toggle('done',t.checked)}
+else if(t.id==='clr'){cart={};checked=[];save();render()}
+else if(t.id==='copy'){const items=merged();const txt='采购清单（'+Object.keys(cart).map(id=>R.find(x=>x.id===id).n).join('、')+'）\n'+items.map(i=>'□ '+i.n+' '+fmtQ(i.q,i.u)).join('\n');navigator.clipboard.writeText(txt).then(()=>toast('已复制，可以粘贴到微信或备忘录'),()=>toast('复制失败，请手动选择文字'))}
+else if(d.cook)openCook(d.cook)});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='sf'){query=$('#q').value.trim();render();document.querySelector('.filters')?.scrollIntoView({behavior:'smooth'})}});
+document.addEventListener('input',e=>{if(e.target.id==='sq'){const q=e.target.value.trim();document.querySelectorAll('#subt tr[data-s]').forEach(tr=>tr.hidden=q&&!tr.dataset.s.includes(q))}});
+/* ---------- 做菜模式 ---------- */
+let cr=null,ci=0,tm=null,left=0,ac=null,wl=null;
+function beep(){try{ac=ac||new AudioContext();[0,.35,.7].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d+.3);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.3)})}catch(e){}}
+function drawCook(){const s=cr.st[ci],c=$('#cook');clearInterval(tm);tm=null;left=s.s||0;
+c.innerHTML=`<header><b>${cr.n}</b><span>${ci+1} / ${cr.st.length}</span><button id="cx">退出</button></header><div class="bar"><i style="width:${(ci+1)/cr.st.length*100}%"></i></div>
+<main><div>${scene(s,ci*13+R.indexOf(cr))}</div><div><h2>${ci+1}. ${s.t}</h2><p class="big">${s.d}</p>${s.cue?`<span class="cue">看到这样就好了：${s.cue}</span>`:''}<div class="heat">${s.f?`<span>${['','小火','中火','大火'][s.f]}</span>`:''}</div>
+${s.s?`<div class="timer" id="tmr"><output id="to">${clock(left)}</output><button class="pri" id="tgo">开始计时</button><button id="trs">重置</button></div>`:''}</div></main>
+<footer><button id="cp" ${ci?'':'disabled'}>上一步</button><button class="pri" id="cn">${ci<cr.st.length-1?'下一步':'做好了！'}</button></footer>`}
+const clock=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+async function openCook(id){cr=R.find(x=>x.id===id);ci=0;drawCook();$('#cook').classList.add('on');document.body.style.overflow='hidden';try{wl=await navigator.wakeLock?.request('screen')}catch(e){}}
+function closeCook(){clearInterval(tm);$('#cook').classList.remove('on');document.body.style.overflow='';try{wl?.release()}catch(e){}}
+$('#cook').addEventListener('click',e=>{const id=e.target.id;
+if(id==='cx')closeCook();else if(id==='cp'&&ci>0){ci--;drawCook()}else if(id==='cn'){if(ci<cr.st.length-1){ci++;drawCook()}else{closeCook();toast('开饭啦！')}}
+else if(id==='trs'){clearInterval(tm);tm=null;left=cr.st[ci].s;$('#to').textContent=clock(left);$('#tgo').textContent='开始计时';$('#tmr').classList.remove('ring')}
+else if(id==='tgo'){try{ac=ac||new AudioContext();ac.resume()}catch(er){}if(tm){clearInterval(tm);tm=null;e.target.textContent='继续'}else{e.target.textContent='暂停';tm=setInterval(()=>{left--;$('#to').textContent=clock(Math.max(0,left));if(left<=0){clearInterval(tm);tm=null;$('#tmr').classList.add('ring');$('#tgo').textContent='时间到';beep()}},1000)}}});
+addEventListener('keydown',e=>{if(!$('#cook').classList.contains('on'))return;if(e.key==='ArrowRight')$('#cn').click();if(e.key==='ArrowLeft'&&ci>0)$('#cp').click();if(e.key==='Escape')closeCook()});
+render();
+}
+</script>
+</body>
+</html>
