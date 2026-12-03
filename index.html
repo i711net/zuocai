@@ -75,7 +75,7 @@ nav.top a.l[aria-current]{background:rgba(255,255,255,.18)}
 .opt{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:4px;white-space:nowrap}
 .swap{grid-column:1/-1;font-size:14px;background:none;border:0;padding:0;min-height:28px;color:var(--green);text-align:left;text-decoration:underline dotted}
 .alts{grid-column:1/-1;font-size:14px;background:var(--green2);border-radius:10px;padding:8px 10px;display:grid;gap:6px}
-.stars{color:var(--yolk);letter-spacing:1px;white-space:nowrap}
+.alts[hidden],[hidden]{display:none!important}.stars{color:var(--yolk);letter-spacing:1px;white-space:nowrap}
 .step{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:18px;padding:18px 0;border-bottom:1.5px solid var(--line)}
 .step svg{width:100%;height:auto;display:block;border-radius:14px;background:var(--red2)}
 .step .n{font-family:"ZCOOL KuaiLe",sans-serif;font-size:30px;color:var(--red);line-height:1}
@@ -138,105 +138,14 @@ footer.site{background:var(--green);color:var(--bg);padding:28px max(5vw,16px);f
 <div id="app"></div>
 <div id="cook" role="dialog" aria-modal="true" aria-label="做菜模式"></div>
 <div class="toast" id="toast"></div>
-<footer class="site"><div class="wrap">家常速成厨房 · 中餐和韩餐的家常快手做法，家里缺什么料都有替代方案。当前是原型，菜谱为示例内容，用量按普通家庭口味，咸淡可以自己调。</div></footer>
+<footer class="site"><div class="wrap">家常速成厨房 · 中餐和韩餐的家常快手做法，家里缺什么料都有替代方案。用量按普通家庭口味写，咸淡可以自己调。</div></footer>
+<script src="data/subs.js"></script>
+<script src="data/recipes.js"></script>
 <script>
 {
-/* ---------- 替代表 ---------- */
-const SUBS={
-gochujang:{n:'韩式辣酱',c:'韩式调料',a:[['郫县豆瓣酱+糖','1勺豆瓣酱剁细，加1小勺糖和1勺水调开。豆瓣更咸，菜里的生抽减半',3],['辣椒粉+黄豆酱+糖','按1:1:0.5调成糊，加几滴醋更接近发酵的酸甜',3],['甜辣酱','直接等量替换，偏甜、不够香，再加半勺生抽',2]]},
-gochugaru:{n:'韩式粗辣椒粉',c:'韩式调料',a:[['普通辣椒面+红甜椒粉','按1:1混合，颜色红、辣度接近',4],['普通辣椒面','用量减半，普通辣椒面更细也更辣',2]]},
-doenjang:{n:'韩式大酱',c:'韩式调料',a:[['日本味噌','等量替换，味噌偏甜，再加半小勺生抽',4],['东北大酱/黄豆酱','偏咸，先放2/3的量再尝味',4],['不辣的豆瓣酱','用量减半，汤色会偏红',2]]},
-kimchi:{n:'韩式泡菜',c:'韩式调料',a:[['四川泡菜/酸白菜+辣椒粉+蒜','切碎后拌1小勺辣椒粉、少许蒜末和糖，静置10分钟',3],['酸菜+韩式辣酱','酸菜挤干，拌半勺辣酱',3]]},
-tteok:{n:'韩式年糕条',c:'韩式食材',a:[['宁波水磨年糕','切成手指粗的条，口感最接近',4],['糯米年糕','更软更粘，煮的时间缩短一半，勤搅拌',3],['宽粉/土豆粉','口感不同，但一样能吸满酱汁',2]]},
-eomuk:{n:'韩式鱼饼',c:'韩式食材',a:[['鱼豆腐/鱼丸','切片使用',4],['火腿肠','斜切片，增加咸香',3]]},
-anchovy:{n:'鳀鱼高汤',c:'韩式食材',a:[['虾皮','一小把冷水下锅煮5分钟',4],['淘米水','第二遍淘米水直接用，汤更稠',3],['清水+少许鸡精','最省事',3]]},
-sesame:{n:'香油',c:'通用调料',a:[['炒熟的芝麻碎','出锅撒一小把，同样有芝麻香',3],['不放','少了香气，但不影响成败',2]]},
-doubanjiang:{n:'郫县豆瓣酱',c:'中式调料',a:[['韩式辣酱+生抽','2:1，偏甜，颜色更红',3],['普通辣椒酱+黄豆酱','1:1混合',3]]},
-douchi:{n:'豆豉',c:'中式调料',a:[['风味豆豉油辣椒','等量，瓶里的油可以当炒菜油',4],['省略','少一层咸香，影响不大',2]]},
-huajiao:{n:'花椒粉',c:'中式调料',a:[['花椒粒','干锅小火炒香，用擀面杖或瓶底压碎',5],['藤椒油/花椒油','出锅前淋几滴',4]]},
-chili:{n:'辣椒粉',c:'中式调料',a:[['干辣椒','剪碎后用油炒',3],['韩式辣椒粉','辣度低，可以多放一点',4]]},
-soy:{n:'生抽',c:'通用调料',a:[['老抽+盐','老抽减半再补一点盐，颜色会深',3],['鱼露','用量减半，鲜味更重',3],['盐','只有咸味，没有酱香',2]]},
-tofu:{n:'嫩豆腐',c:'通用食材',a:[['内酯豆腐','更嫩更容易碎，焯水时用小火',4],['北豆腐','更结实，新手更好操作',3]]},
-zucchini:{n:'西葫芦',c:'通用食材',a:[['冬瓜','切小块，同时下锅',3],['茄子','切块，最后3分钟再下',3]]},
-beef:{n:'牛肉末',c:'通用食材',a:[['猪肉末','直接等量替换',5],['香菇末','素食版本，切碎后炒干水分',3]]},
-starch:{n:'淀粉',c:'通用调料',a:[['玉米/土豆/红薯淀粉','任何一种都可以，等量',5],['面粉','用量加倍，芡汁不够亮',2]]},
-suanmiao:{n:'蒜苗',c:'通用食材',a:[['葱花','等量',4],['韭菜段','出锅前放',3]]},
-tomato:{n:'新鲜番茄',c:'通用食材',a:[['罐头番茄块','汁多，炒的时间缩短',4],['番茄酱+水','2勺番茄酱加3勺水，只能救急',2]]},
-ketchup:{n:'番茄酱',c:'通用调料',a:[['多加半个番茄','炒久一点，把番茄炒成沙',4],['不放','颜色淡一些，味道照样好',3]]},
-rice:{n:'隔夜米饭',c:'通用食材',a:[['刚煮的米饭','在盘里摊开，冰箱冷藏15分钟，表面变干再用',4]]},
-pork:{n:'五花肉',c:'通用食材',a:[['午餐肉','切丁，直接煎香',5],['培根','切片，不用另外放油',4],['金枪鱼罐头','沥油后在炒泡菜时加',4]]},
-scallion:{n:'葱',c:'通用食材',a:[['洋葱末','用量减半，炒软',3],['韭菜','切小段，最后放',3]]},
-vinegar:{n:'白醋/米醋',c:'通用调料',a:[['陈醋','香味重，颜色会深',4],['柠檬汁','出锅前加，偏清香',3]]},
-gan:{n:'干辣椒',c:'中式调料',a:[['小米辣','切圈，辣度更冲',4],['辣椒粉','小火下锅，防止炒糊',3]]}
-};
-/* ---------- 菜谱 ---------- */
-const S=(t,d,o={})=>Object.assign({t,d},o);
-const R=[
-{id:'kimchi-fried-rice',n:'泡菜炒饭',k:'韩餐',m:15,lv:'易',sv:2,tags:['快手','下饭','剩饭救星'],pl:[['#e0592a','cube',14],['#f5f1e6','dot',18],['#3f8a3a','dot',6],['#f5b400','egg',1]],
-ing:[['隔夜米饭',400,'g',0,0,'rice'],['酸泡菜',200,'g',0,0,'kimchi'],['五花肉',100,'g',0,1,'pork'],['鸡蛋',2,'个',0,0],['葱',2,'根',0,0,'scallion'],['泡菜汁',3,'勺',1,1],['韩式辣椒粉',1,'勺',1,1,'gochugaru'],['白糖',1,'小勺',1,0],['生抽',1,'勺',1,0,'soy'],['香油',1,'小勺',1,0,'sesame'],['食用油',2,'勺',1,0]],
-st:[S('切配','泡菜切成小块，五花肉切薄片，葱切葱花。泡菜汁留着，等会儿要用。',{v:'board',it:[['#e0592a','cube',8],['#f2a7a0','strip',5],['#3f8a3a','dot',8]]}),
-S('炸葱油','冷锅放油和一半葱花，中小火慢慢加热。',{v:'wok',f:2,s:60,cue:'葱花边缘微微发黄、闻到葱香',it:[['#3f8a3a','dot',12]]}),
-S('煎五花肉','下五花肉，煎到出油、表面微焦。',{v:'wok',f:2,s:120,cue:'肉片卷边、锅里有一层油',it:[['#c9826b','strip',7],['#3f8a3a','dot',6]]}),
-S('炒泡菜','加泡菜、糖和辣椒粉，炒2分钟。糖能压住泡菜的酸味。',{v:'wok',f:2,s:120,cue:'泡菜变软、颜色更深更亮',it:[['#e0592a','cube',12],['#c9826b','strip',5]]}),
-S('生抽炝锅','把泡菜推到一边，生抽淋在空出来的锅底，“滋啦”一声后再和泡菜炒匀。酱油碰到热锅会有焦香。',{v:'wok',f:3,s:15,it:[['#e0592a','cube',10],['#5a3220','blob',2]]}),
-S('下饭炒匀','转小火放米饭，用锅铲把饭压散，再开大火翻炒，淋入泡菜汁。',{v:'wok',f:3,s:180,cue:'每一粒米都上了红色，锅底有轻微噼啪声',it:[['#f5f1e6','dot',20],['#e0592a','cube',10]]}),
-S('煎荷包蛋','另起一锅，煎两个溏心荷包蛋。',{v:'wok',f:2,s:120,it:[['#f5b400','egg',2]]}),
-S('装盘','关火后拌入香油和剩下的葱花，盛盘，盖上荷包蛋。',{v:'plate',it:[['#e0592a','cube',12],['#f5f1e6','dot',14],['#3f8a3a','dot',6],['#f5b400','egg',1]]})],
-tip:['米饭一定要用凉饭或隔夜饭，刚煮的饭会粘成团','泡菜越酸越好吃；新泡菜可以多加半勺泡菜汁和几滴醋','香油关火后再放，高温会把香味炒没'],
-fail:['饭粘锅、结成团：饭太湿或火太小','太酸：多加半小勺糖','颜色发白：泡菜汁或辣椒粉放少了']},
-{id:'doenjang-jjigae',n:'大酱汤',k:'韩餐',m:20,lv:'易',sv:2,tags:['汤','暖胃'],pl:[['#b27a3a','liq',1],['#f7f1e3','cube',6],['#9cc46a','cube',6],['#e6c36a','cube',5],['#3f8a3a','ring',4]],
-ing:[['韩式大酱',2,'勺',0,0,'doenjang'],['豆腐',200,'g',0,0,'tofu'],['西葫芦',0.5,'根',0,0,'zucchini'],['土豆',1,'个',0,0],['洋葱',0.5,'个',0,0],['青辣椒',1,'根',0,1],['小鳀鱼干',10,'条',0,1,'anchovy'],['水',500,'ml',0,0],['韩式辣酱',0.5,'勺',1,1,'gochujang'],['蒜末',1,'勺',1,0],['葱',1,'根',1,0,'scallion']],
-st:[S('熬汤底','鳀鱼干去头、去内脏，冷水下锅，中火煮开后转小火煮8分钟，捞出鱼干。没有鳀鱼也可以直接用淘米水。',{v:'pot',f:2,s:480,liq:'#d9c9a0',it:[['#9a8a6a','strip',6]]}),
-S('切配','土豆、西葫芦、洋葱切1.5厘米的小块，豆腐切块，辣椒和葱切圈。',{v:'board',it:[['#e6c36a','cube',5],['#9cc46a','cube',5],['#f7f1e3','cube',5],['#3f8a3a','ring',4]]}),
-S('化开大酱','把大酱和辣酱放进汤勺，浸在汤里，用筷子慢慢搅开。比直接倒进锅里更不容易结块。',{v:'pot',f:2,liq:'#b27a3a',it:[['#8a5a2a','blob',2]]}),
-S('先煮硬菜','先放土豆和洋葱，煮5分钟。',{v:'pot',f:2,s:300,liq:'#b27a3a',cue:'土豆边缘变透明',it:[['#e6c36a','cube',6],['#f3e9c8','cube',4]]}),
-S('再下软菜','放西葫芦和蒜末煮3分钟，再放豆腐煮2分钟。',{v:'pot',f:2,s:300,liq:'#b27a3a',it:[['#9cc46a','cube',6],['#f7f1e3','cube',6],['#e6c36a','cube',4]]}),
-S('调味出锅','放辣椒圈和葱，尝一下咸淡：咸了加水，淡了补半勺大酱。',{v:'pot',f:1,s:60,liq:'#b27a3a',it:[['#3f8a3a','ring',6],['#f7f1e3','cube',5],['#9cc46a','cube',4]]})],
-tip:['大酱很咸，第一次先放1.5勺，尝过再加','用小砂锅煮，直接端上桌，更像韩国小饭馆','汤里加一勺米饭一起煮，汤会更浓稠'],
-fail:['汤发苦：大酱煮太久了，大酱放进去后煮10分钟以内就行','太咸：加水和豆腐','没味道：汤底太淡，补一点鳀鱼或虾皮']},
-{id:'tteokbokki',n:'辣炒年糕',k:'韩餐',m:20,lv:'易',sv:2,tags:['小吃','甜辣'],pl:[['#d63a22','liq',1],['#f6ead2','strip',10],['#e8c48a','tri',4],['#3f8a3a','strip',4],['#fff6e0','egg2',2]],
-ing:[['年糕条',400,'g',0,0,'tteok'],['鱼饼',2,'片',0,1,'eomuk'],['圆白菜',2,'片',0,1],['葱',2,'根',0,0,'scallion'],['水煮蛋',2,'个',0,1],['水',400,'ml',0,0,'anchovy'],['韩式辣酱',2,'勺',1,0,'gochujang'],['韩式辣椒粉',1,'勺',1,0,'gochugaru'],['白糖',2,'勺',1,0],['生抽',1,'勺',1,0,'soy'],['蒜末',1,'勺',1,0]],
-st:[S('泡软年糕','冷冻年糕用温水泡10分钟，泡到变软、能一根根分开。',{v:'bowl',s:600,it:[['#f6ead2','strip',9]]}),
-S('调酱','辣酱、辣椒粉、糖、生抽、蒜末放进碗里拌匀。',{v:'bowl',it:[['#c42e1c','blob',3]]}),
-S('煮酱汤','锅里放水和调好的酱，大火煮开。',{v:'pot',f:3,s:120,liq:'#d63a22',it:[]}),
-S('下年糕','放年糕和鱼饼，转中火煮，经常搅一搅，防止粘锅底。',{v:'pot',f:2,s:360,liq:'#d63a22',cue:'汤汁收到一半左右，能挂在年糕上',it:[['#f6ead2','strip',9],['#e8c48a','tri',4]]}),
-S('加菜收汁','放圆白菜、葱段和鸡蛋，再煮2分钟。',{v:'pot',f:2,s:120,liq:'#c42e1c',cue:'酱汁浓稠、发亮',it:[['#f6ead2','strip',8],['#9cc46a','blob',3],['#3f8a3a','strip',4],['#fff6e0','egg2',2]]}),
-S('装盘','盛出来趁热吃，喜欢的话盖一片芝士，让它融化在上面。',{v:'plate',it:[['#f6ead2','strip',10],['#e8c48a','tri',4],['#fff6e0','egg2',2],['#3f8a3a','strip',4]]})],
-tip:['糖不要省，甜辣平衡才是路边摊的味道','酱汁收得太干就补几勺水','泡年糕的水可以加一点点盐，年糕本身会更有味'],
-fail:['年糕外面烂、里面硬：没泡透就下锅','粘锅底：火太大，搅得太少','发苦：辣椒粉炒糊了，下次直接放进汤里煮']},
-{id:'tomato-egg',n:'番茄炒蛋',k:'中餐',m:10,lv:'易',sv:2,tags:['快手','新手第一道','下饭'],pl:[['#e0452c','cube',12],['#f5c400','blob',7],['#3f8a3a','dot',5]],
-ing:[['番茄',2,'个',0,0,'tomato'],['鸡蛋',3,'个',0,0],['葱',1,'根',0,1,'scallion'],['白糖',1,'小勺',1,0],['盐',1,'小勺',1,0],['番茄酱',1,'勺',1,1,'ketchup'],['食用油',3,'勺',1,0]],
-st:[S('切番茄','番茄顶部划十字，用开水烫30秒去皮（不去皮也可以），切小块。',{v:'board',it:[['#e0452c','cube',10]]}),
-S('打蛋','鸡蛋加一小撮盐，打散到表面起小泡。',{v:'bowl',it:[['#f5c400','blob',2]]}),
-S('炒蛋','热锅多放一点油，油热后（筷子插进去冒小泡）倒入蛋液，大火炒，蛋液膨起后划成大块，七成熟就盛出。',{v:'wok',f:3,s:30,cue:'底面凝固、表面还湿',it:[['#f5c400','blob',6]]}),
-S('炒番茄','锅里留底油，下番茄中火炒出汁，加糖和盐；可以加一勺番茄酱，颜色更红、汤汁更浓。',{v:'wok',f:2,s:120,cue:'番茄软烂、汤汁变稠',it:[['#e0452c','cube',12]]}),
-S('合炒','倒回鸡蛋翻炒15秒，让鸡蛋吸进汤汁，撒葱花出锅。',{v:'wok',f:3,s:15,it:[['#e0452c','cube',10],['#f5c400','blob',6],['#3f8a3a','dot',5]]}),
-S('装盘','想多一点汤汁拌饭，合炒时加3勺水。',{v:'plate',it:[['#e0452c','cube',12],['#f5c400','blob',7],['#3f8a3a','dot',5]]})],
-tip:['番茄不够熟、炒不出汁：加一勺番茄酱','鸡蛋七成熟就盛出，回锅后正好嫩','糖是提鲜的，不会让菜变甜'],
-fail:['鸡蛋发老发硬：炒太久，或者油温不够','汤汁太稀：番茄多炒一会儿再放鸡蛋','鸡蛋碎成渣：划得太早，等蛋液膨起再动']},
-{id:'mapo-tofu',n:'麻婆豆腐',k:'中餐',m:20,lv:'中',sv:2,tags:['川菜','下饭'],pl:[['#c0391e','liq',1],['#f7f1e3','cube',12],['#6b3a24','dot',10],['#3f8a3a','strip',4]],
-ing:[['嫩豆腐',400,'g',0,0,'tofu'],['牛肉末',100,'g',0,1,'beef'],['蒜苗',1,'根',0,1,'suanmiao'],['郫县豆瓣酱',1.5,'勺',1,0,'doubanjiang'],['豆豉',1,'小勺',1,1,'douchi'],['辣椒粉',1,'小勺',1,0,'chili'],['花椒粉',1,'小勺',1,0,'huajiao'],['蒜末',1,'勺',1,0],['姜末',1,'小勺',1,0],['生抽',1,'勺',1,0,'soy'],['水',200,'ml',1,0],['淀粉',1,'勺',1,0,'starch'],['食用油',2,'勺',1,0]],
-st:[S('豆腐焯水','豆腐切2厘米的方块，放进加了盐的开水里煮2分钟，可以去豆腥味，也不容易碎。',{v:'pot',f:2,s:120,liq:'#e8eef0',it:[['#f7f1e3','cube',8]]}),
-S('炒肉末','油热后下牛肉末，中火炒到干香发酥。',{v:'wok',f:2,s:180,cue:'肉末变成深褐色、颗粒分明',it:[['#6b3a24','dot',16]]}),
-S('炒出红油','转小火，下剁细的豆瓣酱、豆豉、姜蒜末和辣椒粉，慢慢炒。',{v:'wok',f:1,s:60,cue:'油变成红色、冒香味',it:[['#6b3a24','dot',10],['#c0391e','blob',3]]}),
-S('烧豆腐','加水和生抽煮开，滑入豆腐。用锅铲背轻轻推，不要翻炒，中火烧4分钟。',{v:'wok',f:2,s:240,it:[['#f7f1e3','cube',10],['#c0391e','blob',2],['#6b3a24','dot',8]]}),
-S('分次勾芡','淀粉加3勺水调成水淀粉，分三次淋进锅里，每淋一次轻推几下，再淋下一次。',{v:'wok',f:2,s:60,cue:'汤汁浓稠，裹住每块豆腐',it:[['#f7f1e3','cube',10],['#c0391e','blob',3]]}),
-S('出锅','盛出后撒上蒜苗和花椒粉。',{v:'plate',it:[['#f7f1e3','cube',12],['#6b3a24','dot',10],['#3f8a3a','strip',4]]})],
-tip:['豆瓣酱先剁细，炒出来的红油更细腻','分三次勾芡，芡汁更亮，也不容易出水','花椒粉出锅前再撒，麻味最足'],
-fail:['豆腐碎了：焯水火太大，或者翻炒了','出水：芡汁只勾了一次','颜色不红：豆瓣酱没用小火炒出红油']},
-{id:'hot-sour-potato',n:'酸辣土豆丝',k:'中餐',m:15,lv:'易',sv:2,tags:['快手','素菜','下饭'],pl:[['#f1dc9a','strip',22],['#c0391e','strip',5],['#3f8a3a','strip',4]],
-ing:[['土豆',2,'个',0,0],['青椒',0.5,'个',0,1],['干辣椒',5,'个',1,0,'gan'],['花椒',1,'小把',1,1,'huajiao'],['蒜',2,'瓣',1,0],['白醋/米醋',2,'勺',1,0,'vinegar'],['盐',1,'小勺',1,0],['白糖',0.5,'小勺',1,0],['食用油',2,'勺',1,0]],
-st:[S('切丝','土豆去皮，先切薄片，再把薄片叠起来切成细丝；青椒也切丝。',{v:'board',it:[['#f1dc9a','strip',14],['#3f8a3a','strip',4]]}),
-S('泡水去淀粉','土豆丝放进清水里搓洗两遍，再泡5分钟。洗掉淀粉，炒出来才脆。',{v:'bowl',s:300,cue:'水从浑浊变得清亮',it:[['#f1dc9a','strip',12]]}),
-S('爆香','冷油下花椒，小火炸香后捞出，再下干辣椒和蒜片。',{v:'wok',f:1,s:60,it:[['#c0391e','strip',5],['#3a2218','dot',8]]}),
-S('大火快炒','土豆丝沥干水，大火下锅，翻炒1分钟。',{v:'wok',f:3,s:60,cue:'土豆丝变透明，但还是脆的',it:[['#f1dc9a','strip',18],['#c0391e','strip',4]]}),
-S('调味','沿着锅边淋一半醋，加盐和糖，再炒30秒；出锅前淋上剩下的醋。',{v:'wok',f:3,s:30,it:[['#f1dc9a','strip',18],['#3f8a3a','strip',4],['#c0391e','strip',4]]}),
-S('装盘','断生就出锅，别炒软了。',{v:'plate',it:[['#f1dc9a','strip',22],['#c0391e','strip',5],['#3f8a3a','strip',4]]})],
-tip:['醋分两次放，第一次去生味，第二次留酸香','醋沿锅边淋下去，热锅会把醋香激出来','切不好丝就用刨丝器，一样好吃'],
-fail:['土豆丝粘锅、发面：没洗掉淀粉','软塌不脆：火太小，或者炒太久','酸味不足：出锅前的那一半醋别省']}
-];
-const ALLCH=['鸡蛋','米饭','土豆','番茄','豆腐','泡菜','年糕','葱','洋葱','五花肉','牛肉末','西葫芦'];
-
+const SUBS=window.SUBS,R=window.RECIPES;
+const CH={鸡蛋:['鸡蛋','水煮蛋'],米饭:['米饭'],面条:['面条','方便面','粉丝'],土豆:['土豆'],番茄:['番茄'],豆腐:['豆腐'],泡菜:['泡菜'],猪肉:['五花肉','猪','里脊'],鸡肉:['鸡腿','鸡胸','鸡翅','鸡中翅'],牛肉:['牛肉'],午餐肉:['午餐肉','火腿'],圆白菜:['圆白菜'],茄子:['茄子'],青椒:['青椒'],西兰花:['西兰花'],胡萝卜:['胡萝卜'],洋葱:['洋葱'],西葫芦:['西葫芦'],菠菜:['菠菜'],葱:['葱','蒜苗'],年糕:['年糕']};
+const ALLCH=Object.keys(CH);
 /* ---------- 工具 ---------- */
 const $=s=>document.querySelector(s);
 const st={get(k,d){try{const v=localStorage.getItem('jc-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('jc-'+k,JSON.stringify(v))}catch(e){}}};
@@ -247,13 +156,19 @@ const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 const fmtT=s=>s>=60?Math.floor(s/60)+'分'+(s%60?s%60+'秒':'钟'):s+'秒';
 function rnd(seed){let x=seed*9301+49297;return()=>{x=(x*9301+49297)%233280;return x/233280}}
 /* ---------- SVG 图解 ---------- */
-function pieces(it,cx,cy,rx,ry,seed){const r=rnd(seed);let o='';it.forEach(([c,sh,n])=>{for(let i=0;i<n;i++){const a=r()*6.283,d=Math.sqrt(r())*.82,x=cx+Math.cos(a)*rx*d,y=cy+Math.sin(a)*ry*d,rot=Math.round(r()*180);
-if(sh==='cube')o+=`<rect x="${x-7}" y="${y-7}" width="14" height="14" rx="3" fill="${c}" stroke="rgba(0,0,0,.18)" transform="rotate(${rot} ${x} ${y})"/>`;
+function pieces(it,cx,cy,rx,ry,seed){const r=rnd(seed);let o='';[...it].sort((a,b)=>(b[1]==='disc')-(a[1]==='disc')).forEach(([c,sh,n])=>{for(let i=0;i<n;i++){const a=r()*6.283,d=Math.sqrt(r())*.82,x=cx+Math.cos(a)*rx*d,y=cy+Math.sin(a)*ry*d,rot=Math.round(r()*180);
+if(sh==='liq');else if(sh==='cube')o+=`<rect x="${x-7}" y="${y-7}" width="14" height="14" rx="3" fill="${c}" stroke="rgba(0,0,0,.18)" transform="rotate(${rot} ${x} ${y})"/>`;
 else if(sh==='dot')o+=`<circle cx="${x}" cy="${y}" r="4.5" fill="${c}" stroke="rgba(0,0,0,.12)"/>`;
 else if(sh==='strip')o+=`<rect x="${x-15}" y="${y-3}" width="30" height="6" rx="3" fill="${c}" stroke="rgba(0,0,0,.15)" transform="rotate(${rot} ${x} ${y})"/>`;
 else if(sh==='ring')o+=`<circle cx="${x}" cy="${y}" r="6" fill="none" stroke="${c}" stroke-width="3.5"/>`;
 else if(sh==='tri')o+=`<path d="M${x-10} ${y+7}L${x} ${y-9}L${x+10} ${y+7}Z" fill="${c}" stroke="rgba(0,0,0,.15)" transform="rotate(${rot} ${x} ${y})"/>`;
 else if(sh==='blob')o+=`<ellipse cx="${x}" cy="${y}" rx="${14+r()*8}" ry="${9+r()*5}" fill="${c}" opacity=".92" transform="rotate(${rot} ${x} ${y})"/>`;
+else if(sh==='noodle')o+=`<path d="M${x-20} ${y}q5-7 10 0t10 0t10 0t10 0" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round" transform="rotate(${rot} ${x} ${y})"/>`;
+else if(sh==='leaf')o+=`<g transform="rotate(${rot} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="14" ry="7" fill="${c}" stroke="rgba(0,0,0,.15)"/><path d="M${x-11} ${y}H${x+11}" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/></g>`;
+else if(sh==='tree')o+=`<g transform="translate(${x} ${y})"><rect x="-3" y="2" width="6" height="11" rx="2" fill="#9cc46a"/><circle cx="-6" cy="0" r="7" fill="${c}"/><circle cx="6" cy="0" r="7" fill="${c}"/><circle cx="0" cy="-6" r="8" fill="${c}"/></g>`;
+else if(sh==='roll')o+=`<g transform="translate(${x} ${y})"><circle r="15" fill="${c}"/><circle r="12" fill="#fbfaf5"/><rect x="-6" y="-5" width="5" height="5" fill="#f5c400"/><rect x="1" y="-5" width="5" height="5" fill="#f08a3a"/><rect x="-3" y="1" width="6" height="5" fill="#3f8a3a"/></g>`;
+else if(sh==='roll2')o+=`<g transform="translate(${x} ${y}) rotate(${rot%30-15})"><rect x="-16" y="-12" width="32" height="24" rx="5" fill="${c}" stroke="rgba(0,0,0,.15)"/><path d="M-10 -6h20M-10 0h20M-10 6h20" stroke="#e8a800" stroke-width="1.5"/><circle cx="-4" cy="-2" r="1.8" fill="#3f8a3a"/><circle cx="5" cy="3" r="1.8" fill="#f08a3a"/></g>`;
+else if(sh==='disc')o+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx*.92}" ry="${ry*.92}" fill="${c}" stroke="rgba(0,0,0,.12)"/>`;
 else if(sh==='egg')o+=`<g transform="translate(${n>1?x:cx} ${n>1?y:cy})"><path d="M-26 -4C-30 -22 -6 -26 6 -22C26 -18 30 0 22 12C12 26 -20 22 -26 -4Z" fill="#fffdf5" stroke="rgba(0,0,0,.1)"/><circle r="11" cx="0" cy="0" fill="${c}"/><circle r="4" cx="-3" cy="-3" fill="#fff" opacity=".5"/></g>`;
 else if(sh==='egg2')o+=`<g transform="translate(${x} ${y})"><ellipse rx="14" ry="11" fill="${c}" stroke="rgba(0,0,0,.15)"/><circle r="6" fill="#f5b400"/></g>`;}});return o}
 function flame(n,cx,y){let o='';const xs=n===1?[0]:n===2?[-18,18]:[-30,0,30];xs.forEach((dx,i)=>{const h=n===1?16:n===2?22:30;o+=`<path d="M${cx+dx-8} ${y}Q${cx+dx-10} ${y-h*.6} ${cx+dx} ${y-h}Q${cx+dx+10} ${y-h*.6} ${cx+dx+8} ${y}Z" fill="#ff7a1a"/><path d="M${cx+dx-4} ${y}Q${cx+dx-4} ${y-h*.4} ${cx+dx} ${y-h*.6}Q${cx+dx+4} ${y-h*.4} ${cx+dx+4} ${y}Z" fill="#ffd34d"/>`});return o}
@@ -273,16 +188,16 @@ ${pieces([['#f5f1e6','dot',46],['#e0592a','cube',22],['#c9826b','strip',8],['#3f
 <g transform="translate(300 160)"><path d="M-40 -8C-46 -36 -10 -42 10 -36C42 -30 46 0 34 20C18 42 -32 36 -40 -8Z" fill="#fffdf5"/><circle r="17" fill="#f5b400"/><circle r="6" cx="-5" cy="-5" fill="#fff" opacity=".5"/></g>
 <g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="5" stroke-linecap="round"><path d="M190 52q-14-20 0-40"/><path d="M250 46q-14-20 0-40"/><path d="M310 52q-14-20 0-40"/></g></svg>`}
 /* ---------- 视图 ---------- */
-function score(r){if(!have.length)return null;const mains=r.ing.filter(i=>!i[3]&&!i[4]);const hit=mains.filter(i=>have.some(h=>i[0].includes(h)||h.includes(i[0]))).length;return Math.round(hit/mains.length*100)}
-function home(){const list=R.filter(r=>(cuisine==='全部'||r.k===cuisine||(cuisine==='快手'&&r.m<=15)||(cuisine==='收藏'&&fav.includes(r.id)))&&(!query||r.n.includes(query)||r.ing.some(i=>i[0].includes(query))||r.tags.some(t=>t.includes(query)))).map(r=>({r,s:score(r)}));
+function score(r){if(!have.length)return null;const mains=r.ing.filter(i=>!i[3]&&!i[4]);const kw=have.flatMap(h=>CH[h]);const hit=mains.filter(i=>kw.some(k=>i[0].includes(k))).length;return Math.round(hit/mains.length*100)}
+function home(){const list=R.filter(r=>(cuisine==='全部'||r.k===cuisine||(cuisine==='快手'&&r.m<=15)||(cuisine==='收藏'&&fav.includes(r.id))||r.tags.includes(cuisine))&&(!query||r.n.includes(query)||r.ing.some(i=>i[0].includes(query))||r.tags.some(t=>t.includes(query)))).map(r=>({r,s:score(r)}));
 if(have.length)list.sort((a,b)=>b.s-a.s);
 return `<section class="hero band"><div class="wrap"><div><h1>家里有啥，就做啥</h1><p>中餐、韩餐的家常快手做法，步步配图解。缺了韩式辣酱、大酱、年糕？每样材料都写好了用什么代替、味道差多少。</p>
 <form class="search" id="sf"><input id="q" type="search" placeholder="搜菜名或食材，比如：豆腐" value="${query}" aria-label="搜索"><button class="pri" style="background:#fff;color:var(--red)">搜索</button></form>
 <p style="margin:18px 0 8px;font-size:15px">我家现在有（点选，按能做的程度排序）：</p><div class="chips">${ALLCH.map(c=>`<button class="chip" data-have="${c}" aria-pressed="${have.includes(c)}">${c}</button>`).join('')}</div></div>
 <div class="fig">${heroSVG()}</div></div></section>
-<section class="band"><div class="wrap"><div class="filters"><h2 style="font-size:30px">${have.length?'按你家的食材排序':'全部菜谱'}</h2><div class="seg" role="group" aria-label="分类">${['全部','中餐','韩餐','快手','收藏'].map(c=>`<button data-cu="${c}" aria-pressed="${cuisine===c}">${c}</button>`).join('')}</div></div>
+<section class="band"><div class="wrap"><div class="filters"><h2 style="font-size:30px">${have.length?'按你家的食材排序':cuisine==='全部'?'全部菜谱':cuisine} <span class="note" style="font-family:inherit">${list.length}道</span></h2><div class="seg" role="group" aria-label="分类">${['全部','中餐','韩餐','快手','下饭','汤','收藏'].map(c=>`<button data-cu="${c}" aria-pressed="${cuisine===c}">${c}</button>`).join('')}</div></div>
 ${list.length?`<div class="grid">${list.map(({r,s},i)=>`<a class="card" href="#${r.id}"><div class="pic">${plate(r,R.indexOf(r))}</div><div class="b"><h3>${r.n}${fav.includes(r.id)?' <span style="color:var(--yolk)">★</span>':''}</h3><div class="meta"><span class="tag k">${r.k}</span><span>${r.m}分钟</span><span>难度 ${r.lv}</span><span>${r.ing.filter(x=>x[5]).length}样材料有替代</span></div>${s!=null?`<div class="match">主料齐全 ${s}%</div>`:''}<div class="chips" style="gap:6px">${r.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div></div></a>`).join('')}</div>`:`<div class="empty">${cuisine==='收藏'?'还没有收藏，打开菜谱点“收藏”就会出现在这里。':'没找到，换个关键词试试，比如“蛋”或“汤”。'}</div>`}
-<p class="note" style="margin-top:16px">原型示例：目前共 ${R.length} 道菜，以后加菜只需要往数据里加一条。</p></div></section>`}
+<p class="note" style="margin-top:16px">共 ${R.length} 道菜：中餐 ${R.filter(r=>r.k==='中餐').length} 道，韩餐 ${R.filter(r=>r.k==='韩餐').length} 道。</p></div></section>`}
 function recipe(r){const n=serv[r.id]||r.sv,f=n/r.sv;const li=i=>`<li><span>${i[0]}${i[4]?'<span class="opt">可省</span>':''}</span><span class="q">${fmtQ(i[1]*f,i[2])}</span>${i[5]&&SUBS[i[5]]?`<button class="swap" data-sw="${r.id}-${i[0]}">没有${i[0]}？看替代</button><div class="alts" id="a-${r.id}-${i[0]}" hidden>${SUBS[i[5]].a.map(a=>`<div><b>${a[0]}</b> <span class="stars" title="接近程度">${stars(a[2])}</span><br>${a[1]}</div>`).join('')}</div>`:''}</li>`;
 return `<section class="rhead band"><div class="wrap"><div><a href="#" style="font-size:15px;color:var(--mute)">← 全部菜谱</a><h1 style="margin-top:8px">${r.n}</h1><div class="meta" style="margin-top:12px;font-size:15px"><span class="tag k">${r.k}</span><span>${r.m}分钟</span><span>难度 ${r.lv}</span><span>${r.st.length}步</span></div><div class="chips" style="margin-top:10px;gap:6px">${r.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
 <div class="actions"><button class="pri" data-cook="${r.id}">开始做菜模式</button><button data-cart="${r.id}">${cart[r.id]?'已在采购清单 ✓':'加入采购清单'}</button><button data-fav="${r.id}">${fav.includes(r.id)?'★ 已收藏':'☆ 收藏'}</button></div></div><div class="pic">${plate(r,R.indexOf(r))}</div></div></section>
