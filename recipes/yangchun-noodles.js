@@ -1,6 +1,6 @@
 RECIPE({
   id:"yangchun-noodles", n:"阳春面", k:"中餐", main:"米面", way:"主食", m:10, lv:"易", sv:1,
-  tags:["面食","快手","一人食","清淡"],
+  tags:["面食", "快手", "一人食", "清淡", "江浙菜"],
   pl:[["#c9a06a","liq",1],["#f6ead0","noodle",12],["#3f8a3a","dot",10]],
   ing:[
     ["细面条",150,"g",0,0,"noodle"],

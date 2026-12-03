@@ -1,6 +1,6 @@
 RECIPE({
   id:"shredded-chicken", n:"凉拌鸡丝", k:"中餐", main:"鸡肉", way:"凉拌", m:30, lv:"易", sv:2,
-  tags:["凉菜","宴客"],
+  tags:["凉菜", "宴客", "川菜"],
   pl:[["#f3e0c8","strip",14],["#6aa84f","strip",6],["#c0391e","dot",6]],
   ing:[
     ["鸡胸肉或鸡腿肉",300,"g",0,0,"chicken"],

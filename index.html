@@ -85,6 +85,7 @@ nav.top a.l[aria-current]{background:rgba(255,255,255,.18)}
 .cue{font-size:15px;background:var(--green2);color:var(--green);border-radius:10px;padding:6px 10px;display:inline-block}
 .heat{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .heat span{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:2px 10px;white-space:nowrap}
+.warn{background:#fff4d6;color:#5a3a00;border-left:5px solid var(--yolk);border-radius:10px;padding:10px 14px;margin:0 0 6px}
 .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:28px}
 .tips div{border-radius:16px;padding:16px 18px;background:var(--green2)}
 .tips div.w{background:var(--red2)}
@@ -153,7 +154,8 @@ const ALLCH=Object.keys(CH);
 /* ---------- 工具 ---------- */
 const $=s=>document.querySelector(s);
 const st={get(k,d){try{const v=localStorage.getItem('jc-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('jc-'+k,JSON.stringify(v))}catch(e){}}};
-let fav=st.get('fav',[]),cart=st.get('cart',{}),checked=st.get('chk',[]),serv={},have=[],cuisine='全部',query='',fmain='',fway='',shown=24,chipAll=false;
+let fav=st.get('fav',[]),cart=st.get('cart',{}),checked=st.get('chk',[]),serv={},have=[],cuisine='全部',query='',fmain='',fway='',freg='',shown=24,chipAll=false;
+const REGIONS=['川菜','粤菜','湘菜','鲁菜','东北菜','江浙菜','京菜','西北菜','新疆菜','台湾菜'].filter(x=>R.some(r=>r.tags.includes(x)));
 const MAINS=['猪肉','牛肉','鸡肉','海鲜','鸡蛋','豆制品','蔬菜','米面'],WAYS=['炒','炖煮','煎炸','凉拌','蒸','主食'];
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)};
 const fmtQ=(q,u)=>{if(q==null)return'适量';let v=q;if(u==='g'||u==='ml')v=Math.round(q/5)*5||Math.round(q);else v=Math.round(q*2)/2;const s=v%1===0.5?(v===0.5?'半':Math.floor(v)+'个半'):String(v);return (u==='g'||u==='ml')?v+u:(v%1===0.5?(v===0.5?'半'+u:Math.floor(v)+u+'半'):v+u)};
@@ -194,14 +196,14 @@ ${pieces([['#f5f1e6','dot',46],['#e0592a','cube',22],['#c9826b','strip',8],['#3f
 <g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="5" stroke-linecap="round"><path d="M190 52q-14-20 0-40"/><path d="M250 46q-14-20 0-40"/><path d="M310 52q-14-20 0-40"/></g></svg>`}
 /* ---------- 视图 ---------- */
 function score(r){if(!have.length)return null;const mains=r.mains;const kw=have.flatMap(h=>CH[h]);const hit=mains.filter(i=>kw.some(k=>i.includes(k))).length;return Math.round(hit/mains.length*100)}
-function home(){const list=R.filter(r=>(cuisine==='全部'||r.k===cuisine||(cuisine==='快手'&&r.m<=15)||(cuisine==='收藏'&&fav.includes(r.id))||r.tags.includes(cuisine))&&(!fmain||r.main===fmain)&&(!fway||r.way===fway)&&(!query||r.n.includes(query)||r.ings.some(i=>i.includes(query))||r.tags.some(t=>t.includes(query)))).map(r=>({r,s:score(r)}));
+function home(){const list=R.filter(r=>(cuisine==='全部'||r.k===cuisine||(cuisine==='快手'&&r.m<=15)||(cuisine==='收藏'&&fav.includes(r.id))||r.tags.includes(cuisine))&&(!fmain||r.main===fmain)&&(!fway||r.way===fway)&&(!freg||r.tags.includes(freg))&&(!query||r.n.includes(query)||r.ings.some(i=>i.includes(query))||r.tags.some(t=>t.includes(query)))).map(r=>({r,s:score(r)}));
 if(have.length)list.sort((a,b)=>b.s-a.s);
 return `<section class="hero band"><div class="wrap"><div><h1>家里有啥，就做啥</h1><p>中餐、韩餐的家常快手做法，步步配图解。缺了韩式辣酱、大酱、年糕？每样材料都写好了用什么代替、味道差多少。</p>
 <form class="search" id="sf"><input id="q" type="search" placeholder="搜菜名或食材，比如：豆腐" value="${query}" aria-label="搜索"><button class="pri" style="background:#fff;color:var(--red)">搜索</button></form>
 <p style="margin:18px 0 8px;font-size:15px">我家现在有（点选，按能做的程度排序）：</p><div class="chips">${(chipAll?ALLCH:ALLCH.filter((c,i)=>i<11||have.includes(c))).map(c=>`<button class="chip" data-have="${c}" aria-pressed="${have.includes(c)}">${c}</button>`).join('')}<button class="chip" id="chipmore" style="border-style:dashed">${chipAll?'收起':'更多食材 +'+(ALLCH.length-11)}</button></div></div>
 <div class="fig">${heroSVG()}</div></div></section>
-<section class="band"><div class="wrap"><div class="filters"><h2 style="font-size:30px">${have.length?'按你家的食材排序':cuisine==='全部'?'全部菜谱':cuisine} <span class="note" style="font-family:inherit">${list.length}道</span></h2><div class="seg" role="group" aria-label="分类">${['全部','中餐','韩餐','快手','下饭','汤','小菜','面食','收藏'].map(c=>`<button data-cu="${c}" aria-pressed="${cuisine===c}">${c}</button>`).join('')}</div>
-<div class="sel"><label>主料 <select id="fm"><option value="">全部</option>${MAINS.map(x=>`<option ${fmain===x?'selected':''}>${x}</option>`).join('')}</select></label><label>做法 <select id="fw"><option value="">全部</option>${WAYS.map(x=>`<option ${fway===x?'selected':''}>${x}</option>`).join('')}</select></label>${fmain||fway||query||have.length?'<button id="reset">清除筛选</button>':''}</div></div>
+<section class="band"><div class="wrap"><div class="filters"><h2 style="font-size:30px">${have.length?'按你家的食材排序':cuisine==='全部'?'全部菜谱':cuisine} <span class="note" style="font-family:inherit">${list.length}道</span></h2><div class="seg" role="group" aria-label="分类">${['全部','中餐','韩餐','快手','下饭','汤','饭类','面食','凉菜','小菜','收藏'].map(c=>`<button data-cu="${c}" aria-pressed="${cuisine===c}">${c}</button>`).join('')}</div>
+<div class="sel"><label>主料 <select id="fm"><option value="">全部</option>${MAINS.map(x=>`<option ${fmain===x?'selected':''}>${x}</option>`).join('')}</select></label><label>做法 <select id="fw"><option value="">全部</option>${WAYS.map(x=>`<option ${fway===x?'selected':''}>${x}</option>`).join('')}</select></label><label>菜系 <select id="fr"><option value="">全部</option>${REGIONS.map(x=>`<option ${freg===x?'selected':''}>${x}</option>`).join('')}</select></label>${fmain||fway||freg||query||have.length?'<button id="reset">清除筛选</button>':''}</div></div>
 ${list.length?`<div class="grid">${list.slice(0,shown).map(({r,s},i)=>`<a class="card" href="#${r.id}"><div class="pic">${plate(r,seed(r.id))}</div><div class="b"><h3>${r.n}${fav.includes(r.id)?' <span style="color:var(--yolk)">★</span>':''}</h3><div class="meta"><span class="tag k">${r.k}</span><span>${r.m}分钟</span><span>难度 ${r.lv}</span><span>${r.subs}样材料有替代</span><span>${r.main} · ${r.way}</span></div>${s!=null?`<div class="match">主料齐全 ${s}%</div>`:''}<div class="chips" style="gap:6px">${r.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div></div></a>`).join('')}</div>`:`<div class="empty">${cuisine==='收藏'?'还没有收藏，打开菜谱点“收藏”就会出现在这里。':'没找到，换个关键词试试，比如“蛋”或“汤”。'}</div>`}
 ${list.length>shown?`<div style="text-align:center;margin-top:22px"><button id="more" class="pri">再看 ${Math.min(24,list.length-shown)} 道（还有 ${list.length-shown} 道）</button></div>`:''}<p class="note" style="margin-top:16px">共 ${R.length} 道菜：中餐 ${R.filter(r=>r.k==='中餐').length} 道，韩餐 ${R.filter(r=>r.k==='韩餐').length} 道。</p></div></section>`}
 function recipe(r){const n=serv[r.id]||r.sv,f=n/r.sv;const li=i=>`<li><span>${i[0]}${i[4]?'<span class="opt">可省</span>':''}</span><span class="q">${fmtQ(i[1]*f,i[2])}</span>${i[5]&&SUBS[i[5]]?`<button class="swap" data-sw="${r.id}-${i[0]}">没有${i[0]}？看替代</button><div class="alts" id="a-${r.id}-${i[0]}" hidden>${SUBS[i[5]].a.map(a=>`<div><b>${a[0]}</b> <span class="stars" title="接近程度">${stars(a[2])}</span><br>${a[1]}</div>`).join('')}</div>`:''}</li>`;
@@ -209,7 +211,7 @@ return `<section class="rhead band"><div class="wrap"><div><a href="#" style="fo
 <div class="actions"><button class="pri" data-cook="${r.id}">开始做菜模式</button><button data-cart="${r.id}">${cart[r.id]?'已在采购清单 ✓':'加入采购清单'}</button><button data-fav="${r.id}">${fav.includes(r.id)?'★ 已收藏':'☆ 收藏'}</button></div></div><div class="pic">${plate(r,seed(r.id))}</div></div></section>
 <section class="band"><div class="wrap rbody"><aside class="ing"><h2>用料</h2><div class="serv"><button data-sv="-1" aria-label="减少份量">−</button><b>${n} 人份</b><button data-sv="1" aria-label="增加份量">+</button></div>
 <h4>主料</h4><ul>${r.ing.filter(i=>!i[3]).map(li).join('')}</ul><h4>调料</h4><ul>${r.ing.filter(i=>i[3]).map(li).join('')}</ul><p class="note">1勺 ≈ 15ml，1小勺 ≈ 5ml。★越多，替代后越接近原味。</p></aside>
-<div class="steps"><h2>做法</h2>${r.st.map((s,i)=>`<div class="step">${scene(s,i*13+seed(r.id))}<div><span class="n">${i+1}</span><h3>${s.t}</h3><p>${s.d}</p>${s.cue?`<span class="cue">看到这样就好了：${s.cue}</span>`:''}<div class="heat">${s.f?`<span>${['','小火','中火','大火'][s.f]}</span>`:''}${s.s?`<span>约${fmtT(s.s)}</span>`:''}</div></div></div>`).join('')}
+<div class="steps"><h2>做法</h2>${r.warn?`<p class="warn"><b>安全提醒：</b>${r.warn}</p>`:''}${r.st.map((s,i)=>`<div class="step">${scene(s,i*13+seed(r.id))}<div><span class="n">${i+1}</span><h3>${s.t}</h3><p>${s.d}</p>${s.cue?`<span class="cue">看到这样就好了：${s.cue}</span>`:''}<div class="heat">${s.f?`<span>${['','小火','中火','大火'][s.f]}</span>`:''}${s.s?`<span>约${fmtT(s.s)}</span>`:''}</div></div></div>`).join('')}
 <div class="tips"><div><h3>小窍门</h3><ul>${r.tip.map(t=>`<li>${t}</li>`).join('')}</ul></div><div class="w"><h3>做失败了？</h3><ul>${r.fail.map(t=>`<li>${t}</li>`).join('')}</ul></div></div></div></div></section>`}
 function subs(){const cats=[...new Set(Object.values(SUBS).map(s=>s.c))];return `<section class="rhead band"><div class="wrap" style="display:block"><h1>材料替代表</h1><p style="max-width:40em">家里缺了某样材料，先来这里查。★ 表示替代以后的味道接近程度，5颗星基本吃不出区别。</p><form class="search" id="ssf" style="max-width:520px"><input id="sq" type="search" placeholder="查材料，比如：辣酱" aria-label="查材料" style="border:1.5px solid var(--line)"></form></div></section>
 <section class="band"><div class="wrap" id="subt">${cats.map(c=>`<h2 class="subcat">${c}</h2><table class="stack"><thead><tr><th style="width:18%">缺的材料</th><th style="width:22%">用这个代替</th><th>怎么用</th><th style="width:14%">接近度</th></tr></thead><tbody>${Object.values(SUBS).filter(s=>s.c===c).map(s=>s.a.map((a,j)=>`<tr data-s="${s.n}${a[0]}"><td>${j?'':'<b>'+s.n+'</b>'}</td><td>${a[0]}</td><td>${a[1]}</td><td><span class="stars">${stars(a[2])}</span></td></tr>`).join('')).join('')}</tbody></table>`).join('')}</div></section>`}
@@ -233,7 +235,7 @@ if(d.have){have=have.includes(d.have)?have.filter(x=>x!==d.have):[...have,d.have
 else if(d.cu){cuisine=d.cu;shown=24;render()}
 else if(t.id==='chipmore'){chipAll=!chipAll;render()}
 else if(t.id==='more'){shown+=24;render()}
-else if(t.id==='reset'){fmain=fway=query='';have=[];cuisine='全部';shown=24;render()}
+else if(t.id==='reset'){fmain=fway=freg=query='';have=[];cuisine='全部';shown=24;render()}
 else if(d.sv){const r=R.find(x=>x.id===h);serv[h]=Math.max(1,Math.min(12,(serv[h]||r.sv)+ +d.sv));render()}
 else if(d.sw){const a=document.getElementById('a-'+d.sw);a.hidden=!a.hidden}
 else if(d.fav){fav=fav.includes(d.fav)?fav.filter(x=>x!==d.fav):[...fav,d.fav];save();render();toast(fav.includes(d.fav)?'已收藏':'已取消收藏')}
@@ -244,7 +246,7 @@ else if(t.id==='clr'){cart={};checked=[];save();render()}
 else if(t.id==='copy'){const items=merged();const txt='采购清单（'+Object.keys(cart).map(id=>R.find(x=>x.id===id).n).join('、')+'）\n'+items.map(i=>'□ '+i.n+' '+fmtQ(i.q,i.u)).join('\n');navigator.clipboard.writeText(txt).then(()=>toast('已复制，可以粘贴到微信或备忘录'),()=>toast('复制失败，请手动选择文字'))}
 else if(d.cook)openCook(d.cook)});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='sf'){query=$('#q').value.trim();shown=24;render();document.querySelector('.filters')?.scrollIntoView({behavior:'smooth'})}});
-document.addEventListener('change',e=>{if(e.target.id==='fm'){fmain=e.target.value;shown=24;render()}if(e.target.id==='fw'){fway=e.target.value;shown=24;render()}});
+document.addEventListener('change',e=>{if(e.target.id==='fm'){fmain=e.target.value;shown=24;render()}if(e.target.id==='fw'){fway=e.target.value;shown=24;render()}if(e.target.id==='fr'){freg=e.target.value;shown=24;render()}});
 document.addEventListener('input',e=>{if(e.target.id==='sq'){const q=e.target.value.trim();document.querySelectorAll('#subt tr[data-s]').forEach(tr=>tr.hidden=q&&!tr.dataset.s.includes(q))}});
 /* ---------- 做菜模式 ---------- */
 let cr=null,ci=0,tm=null,left=0,ac=null,wl=null;

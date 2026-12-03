@@ -1,6 +1,6 @@
 RECIPE({
   id:"scallion-oil-noodles", n:"葱油拌面", k:"中餐", main:"米面", way:"主食", m:20, lv:"易", sv:2,
-  tags:["快手","一人食","素菜"],
+  tags:["快手", "一人食", "素菜", "江浙菜"],
   pl:[["#c9a060","noodle",14],["#5a3a1a","strip",8]],
   ing:[
     ["细面条",200,"g",0,0,"noodle"],

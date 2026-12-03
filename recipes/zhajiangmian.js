@@ -1,6 +1,6 @@
 RECIPE({
   id:"zhajiangmian", n:"老北京炸酱面", k:"中餐", main:"米面", way:"主食", m:30, lv:"中", sv:3,
-  tags:["面食","下饭"],
+  tags:["面食", "下饭", "京菜"],
   pl:[["#f0d890","noodle",10],["#4a2a1a","blob",3],["#6aa84f","strip",8],["#f3eed2","strip",4]],
   ing:[
     ["手擀面或宽面",300,"g",0,0,"noodle"],

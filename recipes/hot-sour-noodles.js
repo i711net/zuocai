@@ -1,6 +1,6 @@
 RECIPE({
   id:"hot-sour-noodles", n:"酸辣粉", k:"中餐", main:"米面", way:"主食", m:20, lv:"易", sv:1,
-  tags:["面食","一人食"],
+  tags:["面食", "一人食", "川菜"],
   pl:[["#c0391e","liq",1],["#8a6a52","noodle",12],["#e8c48a","dot",8],["#3f8a3a","dot",6]],
   ing:[
     ["红薯粉",80,"g",0,0,"dangmyeon"],

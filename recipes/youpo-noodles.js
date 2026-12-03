@@ -1,6 +1,6 @@
 RECIPE({
   id:"youpo-noodles", n:"油泼面", k:"中餐", main:"米面", way:"主食", m:15, lv:"易", sv:2,
-  tags:["面食","快手"],
+  tags:["面食", "快手", "西北菜"],
   pl:[["#f0e0b0","noodle",12],["#c0391e","dot",12],["#3f8a3a","dot",8],["#f3eed2","dot",6]],
   ing:[
     ["宽面条",250,"g",0,0,"noodle"],

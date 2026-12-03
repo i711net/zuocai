@@ -1,6 +1,6 @@
 RECIPE({
   id:"braised-pork", n:"红烧肉", k:"中餐", main:"猪肉", way:"炖煮", m:70, lv:"中", sv:3,
-  tags:["宴客","下饭"],
+  tags:["宴客", "下饭", "江浙菜"],
   pl:[["#8a3a1e","cube",12],["#3f8a3a","dot",4]],
   ing:[
     ["五花肉",500,"g",0,0,"pork"],
